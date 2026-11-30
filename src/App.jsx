@@ -152,6 +152,8 @@ import VehicleDailyReportPage from "./pages/vehicle/VehicleDailyReportPage";
 
 import MaintenanceAuditPublicForm from "./pages/maintenanceAudit/MaintenanceAuditPublicForm";
 import MaintenanceAuditSubmissionsPage from "./pages/maintenanceAudit/MaintenanceAuditSubmissionsPage";
+import DoerManagementPage from "./pages/mis/DoerManagementPage";
+import MisKpiPage from "./pages/mis/MisKpiPage";
 
 import GuardMasterDataPage from "./pages/admin/GuardMasterDataPage";
 import MaintenanceStaffPage from "./pages/admin/MaintenanceStaffPage";
@@ -1053,6 +1055,23 @@ export default function App() {
           element={
             <RequireAuth permission={{ module: "maintenanceAudit", action: "view" }}>
               <MaintenanceAuditSubmissionsPage />
+            </RequireAuth>
+          }
+        />
+
+        <Route
+          path="/mis/doer-management"
+          element={
+            <RequireAuth permission={{ module: "mis", action: "view" }}>
+              <DoerManagementPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/mis/kpi"
+          element={
+            <RequireAuth permission={{ module: "mis", action: "view" }}>
+              <MisKpiPage />
             </RequireAuth>
           }
         />

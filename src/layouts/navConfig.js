@@ -1540,6 +1540,14 @@ export const NAV_SECTIONS = [
         children: [{ label: "Submissions", path: "/maintenance-audit/submissions" }],
       },
       {
+        label: "MIS",
+        permission: { module: "mis", action: "view" },
+        children: [
+          { label: "Doer Management", path: "/mis/doer-management" },
+          { label: "KPI", path: "/mis/kpi" },
+        ],
+      },
+      {
         label: "Maintenance Uniform",
         permission: { module: "maintenanceUniform", action: "view" },
         children: [
