@@ -23,3 +23,5 @@ export const misDoerDetailPdfUrl = (doerName, from, to) =>
 export const getSecurityKpi = (from, to) => api.get("/mis/security-kpi", { params: { from, to } }).then((r) => r.data);
 
 export const securityKpiPdfUrl = (from, to) => `${apiOrigin}/api/mis/security-kpi/export-pdf?from=${from}&to=${to}`;
+
+export const securityKpiDetailPdfUrl = (from, to) => `${apiOrigin}/api/mis/security-kpi/detail/export-pdf?from=${from}&to=${to}`;

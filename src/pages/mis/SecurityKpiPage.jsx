@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { FileText, ChevronDown, ChevronRight } from "lucide-react";
 import PageHeader from "../../components/PageHeader";
 import ThemedDatePicker from "../../components/ThemedDatePicker";
-import { getSecurityKpi, securityKpiPdfUrl } from "../../api/mis";
+import { getSecurityKpi, securityKpiPdfUrl, securityKpiDetailPdfUrl } from "../../api/mis";
 
 function today() {
   return new Date().toISOString().slice(0, 10);
@@ -121,10 +121,10 @@ export default function SecurityKpiPage() {
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          window.open(securityKpiPdfUrl(from, to), "_blank");
+                          window.open(securityKpiDetailPdfUrl(from, to), "_blank");
                         }}
                         className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-                        title="Download Security KPI PDF"
+                        title="Download negative points detail PDF"
                       >
                         <FileText size={13} /> PDF
                       </button>
