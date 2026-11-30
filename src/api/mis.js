@@ -13,3 +13,9 @@ export const deleteDoerAssignment = (id) => api.delete(`/mis/doer-assignments/${
 export const getDoerKpi = (from, to) => api.get("/mis/kpi", { params: { from, to } }).then((r) => r.data);
 
 export const misKpiPdfUrl = (from, to) => `${apiOrigin}/api/mis/kpi/export-pdf?from=${from}&to=${to}`;
+
+export const getDoerNotOkDetails = (doerName, from, to) =>
+  api.get("/mis/kpi/doer-detail", { params: { doerName, from, to } }).then((r) => r.data.details);
+
+export const misDoerDetailPdfUrl = (doerName, from, to) =>
+  `${apiOrigin}/api/mis/kpi/doer-detail/export-pdf?doerName=${encodeURIComponent(doerName)}&from=${from}&to=${to}`;
