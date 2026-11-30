@@ -1545,6 +1545,7 @@ export const NAV_SECTIONS = [
         children: [
           { label: "Doer Management", path: "/mis/doer-management" },
           { label: "KPI", path: "/mis/kpi" },
+          { label: "Security KPI", path: "/mis/security-kpi" },
         ],
       },
       {

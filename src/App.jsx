@@ -154,6 +154,7 @@ import MaintenanceAuditPublicForm from "./pages/maintenanceAudit/MaintenanceAudi
 import MaintenanceAuditSubmissionsPage from "./pages/maintenanceAudit/MaintenanceAuditSubmissionsPage";
 import DoerManagementPage from "./pages/mis/DoerManagementPage";
 import MisKpiPage from "./pages/mis/MisKpiPage";
+import SecurityKpiPage from "./pages/mis/SecurityKpiPage";
 
 import GuardMasterDataPage from "./pages/admin/GuardMasterDataPage";
 import MaintenanceStaffPage from "./pages/admin/MaintenanceStaffPage";
@@ -1072,6 +1073,14 @@ export default function App() {
           element={
             <RequireAuth permission={{ module: "mis", action: "view" }}>
               <MisKpiPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/mis/security-kpi"
+          element={
+            <RequireAuth permission={{ module: "mis", action: "view" }}>
+              <SecurityKpiPage />
             </RequireAuth>
           }
         />
