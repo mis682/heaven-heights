@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
+import { FileText } from "lucide-react";
 import PageHeader from "../../components/PageHeader";
 import ThemedDatePicker from "../../components/ThemedDatePicker";
 import DataTable from "../../components/DataTable";
-import { getDoerKpi } from "../../api/mis";
+import { getDoerKpi, misKpiPdfUrl } from "../../api/mis";
 
 function today() {
   return new Date().toISOString().slice(0, 10);
@@ -46,7 +47,13 @@ export default function MisKpiPage() {
 
   return (
     <div>
-      <PageHeader title="KPI" subtitle={`Doer-wise compliance KPI — ${from} to ${to}`} />
+      <PageHeader
+        title="KPI"
+        subtitle={`Doer-wise compliance KPI — ${from} to ${to}`}
+        primaryAction={
+          rows.length > 0 ? { label: "Download PDF", icon: <FileText size={16} />, onClick: () => window.open(misKpiPdfUrl(from, to), "_blank") } : undefined
+        }
+      />
 
       {!loading && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
