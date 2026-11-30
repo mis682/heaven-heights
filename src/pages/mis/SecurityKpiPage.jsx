@@ -89,7 +89,9 @@ export default function SecurityKpiPage() {
                 <th className="text-right px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">On Time</th>
                 <th className="text-right px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Late</th>
                 <th className="text-right px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Missed</th>
-                <th className="text-right px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">On-Time %</th>
+                <th className="text-right px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Late %</th>
+                <th className="text-right px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Missed %</th>
+                <th className="px-4 py-3" />
               </tr>
             </thead>
             <tbody>
@@ -107,11 +109,30 @@ export default function SecurityKpiPage() {
                     <td className="px-4 py-2.5 text-right text-green-700 dark:text-green-400">{data.onTime}</td>
                     <td className="px-4 py-2.5 text-right text-amber-700 dark:text-amber-400">{data.late}</td>
                     <td className="px-4 py-2.5 text-right text-red-700 dark:text-red-400">{data.missed}</td>
-                    <td className="px-4 py-2.5 text-right font-semibold">{data.onTimePercent}%</td>
+                    <td className="px-4 py-2.5 text-right text-amber-700 dark:text-amber-400 font-semibold">
+                      {data.latePercent > 0 ? "-" : ""}
+                      {data.latePercent}%
+                    </td>
+                    <td className="px-4 py-2.5 text-right text-red-700 dark:text-red-400 font-semibold">
+                      {data.missedPercent > 0 ? "-" : ""}
+                      {data.missedPercent}%
+                    </td>
+                    <td className="px-4 py-2.5 text-right">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          window.open(securityKpiPdfUrl(from, to), "_blank");
+                        }}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                        title="Download Security KPI PDF"
+                      >
+                        <FileText size={13} /> PDF
+                      </button>
+                    </td>
                   </tr>
                   {expanded && data.details.length > 0 && (
                     <tr>
-                      <td colSpan={7} className="bg-gray-50 dark:bg-gray-900/40 px-4 py-3">
+                      <td colSpan={9} className="bg-gray-50 dark:bg-gray-900/40 px-4 py-3">
                         <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">Late / Missed checkpoints</p>
                         <div className="space-y-1 max-h-80 overflow-y-auto custom-scrollbar">
                           {data.details.map((d, i) => (
@@ -139,7 +160,7 @@ export default function SecurityKpiPage() {
               )}
               {!loading && (!data || data.total === 0) && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-sm text-subtext dark:text-gray-400">
+                  <td colSpan={9} className="px-4 py-8 text-center text-sm text-subtext dark:text-gray-400">
                     Is date range mein koi submitted round nahi mila.
                   </td>
                 </tr>
