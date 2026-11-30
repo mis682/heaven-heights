@@ -86,7 +86,7 @@ export default function MisKpiPage() {
           <StatCard label="Total Count" value={summary.totalCount} />
           <StatCard label="Total OK" value={summary.totalOk} valueClass="text-green-600 dark:text-green-400" />
           <StatCard label="Total Not OK" value={summary.totalNotOk} valueClass="text-red-600 dark:text-red-400" />
-          <StatCard label="Not OK %" value={`${summary.notOkPercent}%`} valueClass="text-red-600 dark:text-red-400" />
+          <StatCard label="Not OK %" value={`${summary.notOkPercent > 0 ? "-" : ""}${summary.notOkPercent}%`} valueClass="text-red-600 dark:text-red-400" />
         </div>
       )}
 
@@ -130,7 +130,10 @@ export default function MisKpiPage() {
                     <td className="px-4 py-2.5 text-right text-green-700 dark:text-green-400">{r.totalOk}</td>
                     <td className="px-4 py-2.5 text-right text-red-700 dark:text-red-400">{r.totalNotOk}</td>
                     <td className="px-4 py-2.5 text-right">
-                      <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${percentClasses(r.notOkPercent)}`}>{r.notOkPercent}%</span>
+                      <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${percentClasses(r.notOkPercent)}`}>
+                        {r.notOkPercent > 0 ? "-" : ""}
+                        {r.notOkPercent}%
+                      </span>
                     </td>
                     <td className="px-4 py-2.5 text-right">
                       {r.totalNotOk > 0 && (
