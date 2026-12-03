@@ -786,7 +786,7 @@ export const SILVER_ESTATE_OFFICE_FORMS = [
       "Ajay Sir Cabin Desk",
       "Conference Mirror-1",
       "Conference Mirror-2",
-      "Male Washroom",
+      "Washroom",
       "Sales Area",
       "Aditya Sir Desk",
       "Bade Sir Desk",
