@@ -8,9 +8,11 @@ const OTHER = "Other";
 
 export default function MeterReadingPublicForm() {
   const [sites, setSites] = useState([]);
+  const [authorisedPersons, setAuthorisedPersons] = useState([]);
   const [siteSelect, setSiteSelect] = useState("");
   const [customSiteName, setCustomSiteName] = useState("");
-  const [submittedBy, setSubmittedBy] = useState("");
+  const [personSelect, setPersonSelect] = useState("");
+  const [customPersonName, setCustomPersonName] = useState("");
   const [meterReading, setMeterReading] = useState("");
   const [md, setMd] = useState("");
   const [meterImage, setMeterImage] = useState(null);
@@ -19,7 +21,10 @@ export default function MeterReadingPublicForm() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    getMeterReadingMeta().then((m) => setSites(m.sites));
+    getMeterReadingMeta().then((m) => {
+      setSites(m.sites);
+      setAuthorisedPersons(m.authorisedPersons);
+    });
   }, []);
 
   if (done) {
@@ -37,6 +42,7 @@ export default function MeterReadingPublicForm() {
   }
 
   const siteName = siteSelect === OTHER ? customSiteName.trim() : siteSelect;
+  const submittedBy = personSelect === OTHER ? customPersonName.trim() : personSelect;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -59,7 +65,7 @@ export default function MeterReadingPublicForm() {
     }
   };
 
-  const canSubmit = siteName && submittedBy.trim() && meterReading !== "" && meterImage && !submitting;
+  const canSubmit = siteName && submittedBy && meterReading !== "" && meterImage && !submitting;
 
   return (
     <div className="min-h-screen bg-[#F9FAFB] dark:bg-gray-900 px-4 py-8">
@@ -95,16 +101,23 @@ export default function MeterReadingPublicForm() {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Aapka Naam</label>
-            <input
-              required
-              type="text"
-              value={submittedBy}
-              onChange={(e) => setSubmittedBy(e.target.value)}
-              placeholder="Apna naam likhein"
-              className="w-full px-3 py-2.5 rounded-xl border border-gray-300 dark:border-gray-700 text-sm text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/40"
-            />
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Authorised Person</label>
+            <ThemedSelect required value={personSelect} onChange={setPersonSelect} options={[...authorisedPersons, OTHER]} placeholder="Select person" />
           </div>
+
+          {personSelect === OTHER && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Authorised Person (Other)</label>
+              <input
+                type="text"
+                required
+                value={customPersonName}
+                onChange={(e) => setCustomPersonName(e.target.value)}
+                placeholder="Enter name"
+                className="w-full px-3 py-2.5 rounded-xl border border-gray-300 dark:border-gray-700 text-sm text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/40"
+              />
+            </div>
+          )}
 
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Meter Reading</label>
