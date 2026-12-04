@@ -1527,6 +1527,17 @@ export const NAV_SECTIONS = [
         ],
       },
       {
+        label: "Meter Reading",
+        permission: { module: "meterReading", action: "view" },
+        children: [
+          { label: "Submissions", path: "/meter-reading/submissions" },
+          { label: "Daily Report", path: "/meter-reading/daily-report", permission: { module: "meterReading", action: "edit" } },
+          { label: "Admin Report View", path: "/meter-reading/admin-report" },
+          { label: "KPI", path: "/meter-reading/kpi" },
+          { label: "Dashboard", path: "/meter-reading/dashboard" },
+        ],
+      },
+      {
         label: "Maintenance Uniform",
         permission: { module: "maintenanceUniform", action: "view" },
         children: [

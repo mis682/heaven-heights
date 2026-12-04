@@ -153,6 +153,11 @@ import VehicleDailyReportPage from "./pages/vehicle/VehicleDailyReportPage";
 import MaintenanceAuditPublicForm from "./pages/maintenanceAudit/MaintenanceAuditPublicForm";
 import MaintenanceAuditSubmissionsPage from "./pages/maintenanceAudit/MaintenanceAuditSubmissionsPage";
 import MeterReadingPublicForm from "./pages/meterReading/MeterReadingPublicForm";
+import MeterReadingSubmissionsPage from "./pages/meterReading/MeterReadingSubmissionsPage";
+import MeterReadingDailyReportPage from "./pages/meterReading/MeterReadingDailyReportPage";
+import MeterReadingAdminReportPage from "./pages/meterReading/MeterReadingAdminReportPage";
+import MeterReadingKpiPage from "./pages/meterReading/MeterReadingKpiPage";
+import MeterReadingDashboardPage from "./pages/meterReading/MeterReadingDashboardPage";
 import DoerManagementPage from "./pages/mis/DoerManagementPage";
 import MisKpiPage from "./pages/mis/MisKpiPage";
 import SecurityKpiPage from "./pages/mis/SecurityKpiPage";
@@ -1083,6 +1088,47 @@ export default function App() {
           element={
             <RequireAuth permission={{ module: "mis", action: "view" }}>
               <SecurityKpiPage />
+            </RequireAuth>
+          }
+        />
+
+        <Route
+          path="/meter-reading/submissions"
+          element={
+            <RequireAuth permission={{ module: "meterReading", action: "view" }}>
+              <MeterReadingSubmissionsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/meter-reading/daily-report"
+          element={
+            <RequireAuth permission={{ module: "meterReading", action: "edit" }}>
+              <MeterReadingDailyReportPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/meter-reading/admin-report"
+          element={
+            <RequireAuth permission={{ module: "meterReading", action: "view" }}>
+              <MeterReadingAdminReportPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/meter-reading/kpi"
+          element={
+            <RequireAuth permission={{ module: "meterReading", action: "view" }}>
+              <MeterReadingKpiPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/meter-reading/dashboard"
+          element={
+            <RequireAuth permission={{ module: "meterReading", action: "view" }}>
+              <MeterReadingDashboardPage />
             </RequireAuth>
           }
         />
