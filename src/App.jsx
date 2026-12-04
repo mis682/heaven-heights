@@ -152,6 +152,7 @@ import VehicleDailyReportPage from "./pages/vehicle/VehicleDailyReportPage";
 
 import MaintenanceAuditPublicForm from "./pages/maintenanceAudit/MaintenanceAuditPublicForm";
 import MaintenanceAuditSubmissionsPage from "./pages/maintenanceAudit/MaintenanceAuditSubmissionsPage";
+import MeterReadingPublicForm from "./pages/meterReading/MeterReadingPublicForm";
 import DoerManagementPage from "./pages/mis/DoerManagementPage";
 import MisKpiPage from "./pages/mis/MisKpiPage";
 import SecurityKpiPage from "./pages/mis/SecurityKpiPage";
@@ -195,6 +196,7 @@ export default function App() {
       <Route path="/daily-basis-ride-form" element={<DailyBasisRidePublicForm />} />
       <Route path="/key-handover-form" element={<KeyHandoverPublicForm />} />
       <Route path="/maintenance-audit-form" element={<MaintenanceAuditPublicForm />} />
+      <Route path="/meter-reading-form" element={<MeterReadingPublicForm />} />
 
       <Route path="/login" element={<Login />} />
 

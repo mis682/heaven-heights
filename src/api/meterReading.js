@@ -1,0 +1,6 @@
+import api from "./client";
+
+export const getMeterReadingMeta = () => api.get("/meter-reading/meta").then((r) => r.data);
+
+export const createMeterReadingSubmission = (formData) =>
+  api.post("/meter-reading", formData, { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
