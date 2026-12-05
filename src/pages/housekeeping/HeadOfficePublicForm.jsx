@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { ClipboardList, CheckCircle2, RefreshCw } from "lucide-react";
 import CameraCapture from "../../components/CameraCapture";
 import ThemedSelect from "../../components/ThemedSelect";
-import { createHeadOfficeSubmission } from "../../api/headOffice";
+import { createHeadOfficeSubmission, reportHeadOfficeFailure } from "../../api/headOffice";
 import { uploadFileDirect } from "../../api/cloudinaryDirectUpload";
 import { HEAD_OFFICE_FORMS } from "../../layouts/navConfig";
 import { saveDraft, loadDraft, clearDraft } from "../../utils/headOfficeDraft";
@@ -70,10 +70,12 @@ export default function HeadOfficePublicForm() {
   const submit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
+    setError("");
 
+    let photos;
     try {
       const entries = Object.entries(captures).filter(([, cap]) => cap);
-      const photos = await Promise.all(
+      photos = await Promise.all(
         entries.map(async ([checkpointLabel, cap]) => ({
           checkpointLabel,
           photoUrl: await uploadFileDirect(cap.file, { account: "housekeeping", resourceType: "image" }),
@@ -81,7 +83,19 @@ export default function HeadOfficePublicForm() {
           geoLocation: cap.geoLocation,
         }))
       );
+    } catch (err) {
+      setError("Ek ya zyada photo upload nahi ho payi — internet connection check karke dobara try karein.");
+      reportHeadOfficeFailure({
+        formNumber: form.formNumber,
+        submittedBy,
+        stage: "photo-upload",
+        errorMessage: err?.message || String(err),
+      });
+      setSubmitting(false);
+      return;
+    }
 
+    try {
       await createHeadOfficeSubmission({
         formNumber: form.formNumber,
         submittedBy,
@@ -90,8 +104,14 @@ export default function HeadOfficePublicForm() {
       });
       clearDraft(form.formNumber);
       setDone(true);
-    } catch {
-      setError("Submission failed. Please try again.");
+    } catch (err) {
+      setError(err.response?.data?.message || "Submission save nahi ho payi — dobara try karein (aapki photos already upload ho chuki hain).");
+      reportHeadOfficeFailure({
+        formNumber: form.formNumber,
+        submittedBy,
+        stage: "save-submission",
+        errorMessage: err.response?.data?.message || err?.message || String(err),
+      });
     } finally {
       setSubmitting(false);
     }
