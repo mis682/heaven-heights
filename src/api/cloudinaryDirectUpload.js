@@ -42,6 +42,12 @@ async function attemptUploadFileDirect(file, account, resourceType) {
   return data.secure_url;
 }
 
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+const RETRY_DELAYS_MS = [800, 1600];
+
 // General-purpose version of uploadVideoDirect below — straight to
 // Cloudinary from the browser, so a multi-photo submission (patrol
 // checkpoints, club checklists) never has to relay large payloads through a
@@ -49,17 +55,23 @@ async function attemptUploadFileDirect(file, account, resourceType) {
 // Cloudinary credentials/folder to use ("main" or "housekeeping");
 // `resourceType` is "image" (default), "video", or "raw".
 //
-// Retries once on failure — a multi-photo form (e.g. Head Office's 12-
-// checkpoint Lobby form) uploads every photo concurrently via Promise.all,
-// which is all-or-nothing: without a retry, one transient network/Cloudinary
-// blip on a single photo fails the entire submission even though every
-// other photo uploaded fine.
+// Retries up to twice (3 attempts total) with a short growing delay — a
+// multi-photo form (e.g. Head Office's 12-checkpoint Lobby form) uploads
+// every photo concurrently via Promise.all/allSettled, which is
+// all-or-nothing per photo: without retries, one transient network/
+// Cloudinary blip fails that photo even though a moment later it would
+// have gone through fine.
 export async function uploadFileDirect(file, { account = "main", resourceType = "image" } = {}) {
-  try {
-    return await attemptUploadFileDirect(file, account, resourceType);
-  } catch {
-    return await attemptUploadFileDirect(file, account, resourceType);
+  let lastError;
+  for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt += 1) {
+    try {
+      return await attemptUploadFileDirect(file, account, resourceType);
+    } catch (err) {
+      lastError = err;
+      if (attempt < RETRY_DELAYS_MS.length) await delay(RETRY_DELAYS_MS[attempt]);
+    }
   }
+  throw lastError;
 }
 
 // Uploads a video straight from the browser to Cloudinary using a

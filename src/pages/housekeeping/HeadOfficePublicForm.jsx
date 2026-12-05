@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { ClipboardList, CheckCircle2, RefreshCw } from "lucide-react";
 import CameraCapture from "../../components/CameraCapture";
@@ -20,6 +20,12 @@ export default function HeadOfficePublicForm() {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  const [failedLabels, setFailedLabels] = useState([]);
+  // Caches successful uploads by checkpoint label, keyed to the exact
+  // capture object used — so retrying a failed submit only re-uploads the
+  // checkpoints that actually failed, not every photo again (keeps Cloudinary
+  // credit usage down and avoids re-sending photos that already succeeded).
+  const uploadedCacheRef = useRef({});
 
   useEffect(() => {
     if (!form) return;
@@ -69,27 +75,49 @@ export default function HeadOfficePublicForm() {
 
   const submit = async (e) => {
     e.preventDefault();
-    setSubmitting(true);
     setError("");
+    setFailedLabels([]);
 
-    let photos;
-    try {
-      const entries = Object.entries(captures).filter(([, cap]) => cap);
-      photos = await Promise.all(
-        entries.map(async ([checkpointLabel, cap]) => ({
-          checkpointLabel,
-          photoUrl: await uploadFileDirect(cap.file, { account: "housekeeping", resourceType: "image" }),
-          capturedAt: cap.capturedAt,
-          geoLocation: cap.geoLocation,
-        }))
-      );
-    } catch (err) {
-      setError("Ek ya zyada photo upload nahi ho payi — internet connection check karke dobara try karein.");
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setError("Aapka internet disconnected hai — connection wapas aane ka wait karke dobara try karein.");
+      return;
+    }
+
+    setSubmitting(true);
+
+    const entries = Object.entries(captures).filter(([, cap]) => cap);
+    const results = await Promise.allSettled(
+      entries.map(async ([checkpointLabel, cap]) => {
+        const cached = uploadedCacheRef.current[checkpointLabel];
+        if (cached && cached.sourceCapture === cap) return { checkpointLabel, ...cached };
+
+        const photoUrl = await uploadFileDirect(cap.file, { account: "housekeeping", resourceType: "image" });
+        const uploaded = { photoUrl, capturedAt: cap.capturedAt, geoLocation: cap.geoLocation, sourceCapture: cap };
+        uploadedCacheRef.current[checkpointLabel] = uploaded;
+        return { checkpointLabel, ...uploaded };
+      })
+    );
+
+    const failed = [];
+    const photos = [];
+    results.forEach((r, i) => {
+      const [checkpointLabel] = entries[i];
+      if (r.status === "fulfilled") {
+        const { sourceCapture, ...rest } = r.value;
+        photos.push(rest);
+      } else {
+        failed.push(checkpointLabel);
+      }
+    });
+
+    if (failed.length > 0) {
+      setFailedLabels(failed);
+      setError(`Yeh checkpoint upload nahi ho paye: ${failed.join(", ")} — dobara "Submit" dabayein (baaki photos already upload ho chuki hain).`);
       reportHeadOfficeFailure({
         formNumber: form.formNumber,
         submittedBy,
         stage: "photo-upload",
-        errorMessage: err?.message || String(err),
+        errorMessage: `Failed checkpoints: ${failed.join(", ")}`,
       });
       setSubmitting(false);
       return;
@@ -180,15 +208,23 @@ export default function HeadOfficePublicForm() {
           )}
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-            {photoCheckpoints.map((c) => (
-              <CameraCapture
-                key={c.label}
-                label={c.label}
-                initialCapture={captures[c.label]}
-                onCapture={(cap) => setCaptures((prev) => ({ ...prev, [c.label]: cap }))}
-                allowGallery
-              />
-            ))}
+            {photoCheckpoints.map((c) => {
+              const failed = failedLabels.includes(c.label);
+              return (
+                <div key={c.label} className={failed ? "rounded-xl ring-2 ring-red-500" : ""}>
+                  <CameraCapture
+                    label={c.label}
+                    initialCapture={captures[c.label]}
+                    onCapture={(cap) => {
+                      setCaptures((prev) => ({ ...prev, [c.label]: cap }));
+                      setFailedLabels((prev) => prev.filter((l) => l !== c.label));
+                    }}
+                    allowGallery
+                  />
+                  {failed && <p className="text-[11px] text-red-600 dark:text-red-400 text-center mt-1">Upload fail — dobara Submit dabayein</p>}
+                </div>
+              );
+            })}
           </div>
 
           {!allDone && (
