@@ -32,11 +32,48 @@ function emptyRow(site, timeSlot) {
   return { date: today(), site: site || "", timeSlot: timeSlot || "", guardName: "", status: "", linkedSubmissionId: null };
 }
 
-// A full night's shift is 10 hourly rows (9 PM through 6 AM). Time is
-// auto-assigned per row in sequence — the coordinator only fills in
-// Date, Site, Status and Guard Name.
-function makeShiftSet(timeSlots) {
-  return timeSlots.map((t) => emptyRow("", t));
+// Fixed walk order the coordinator physically follows each night — each
+// site repeats once per guard actually stationed there, so "Add Shift Set"
+// never needs a manual site pick for the common case (still overridable via
+// the Site dropdown for an unusual day). GST isn't in this sequence —
+// confirmed 2026-12 to have zero guards/history, unlike the other 8 sites.
+const SITE_GUARD_SEQUENCE = [
+  "Garden City",
+  "Garden City",
+  "Garden City",
+  "Garden City",
+  "Nature Park",
+  "Nature Park",
+  "Nature Park",
+  "Regal Garden",
+  "Regal Garden",
+  "Regal Garden",
+  "One Business Center",
+  "One Business Center",
+  "Hyde Park",
+  "Hyde Park",
+  "Westgate",
+  "Westgate",
+  "Milestone",
+  "Mahalgaon",
+];
+
+// A full night's shift is 10 hourly rows (9 PM through 6 AM) for ONE guard
+// at ONE site. Time is auto-assigned per row in sequence; site is
+// auto-assigned per shift-SET per SITE_GUARD_SEQUENCE above — the
+// coordinator only fills in Date, Status and Guard Name for the common case.
+function makeShiftSet(timeSlots, site) {
+  return timeSlots.map((t) => emptyRow(site, t));
+}
+
+// Which site the NEXT shift-set (next "Add Shift Set" click) should default
+// to, based on how many full shift-sets already exist — wraps back to the
+// start of the sequence if a report ever needs more than 18 shift-sets in
+// one night (e.g. a guard swap mid-shift).
+function nextSequencedSite(existingRowCount, timeSlotsCount) {
+  if (!timeSlotsCount) return SITE_GUARD_SEQUENCE[0];
+  const setsSoFar = Math.floor(existingRowCount / timeSlotsCount);
+  return SITE_GUARD_SEQUENCE[setsSoFar % SITE_GUARD_SEQUENCE.length];
 }
 
 export default function NightGuardDailyReportPage() {
@@ -80,7 +117,7 @@ export default function NightGuardDailyReportPage() {
         setRows(localDraft);
         setRestoredNotice(true);
       } else {
-        setRows(r && r.entries.length > 0 ? r.entries.map((e) => ({ ...e })) : makeShiftSet(m.timeSlots));
+        setRows(r && r.entries.length > 0 ? r.entries.map((e) => ({ ...e })) : makeShiftSet(m.timeSlots, SITE_GUARD_SEQUENCE[0]));
       }
       setLoaded(true);
     } catch (err) {
@@ -103,7 +140,8 @@ export default function NightGuardDailyReportPage() {
     setRows((prev) => prev.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
   };
 
-  const addRow = () => setRows((prev) => [...prev, ...makeShiftSet(meta.timeSlots)]);
+  const addRow = () =>
+    setRows((prev) => [...prev, ...makeShiftSet(meta.timeSlots, nextSequencedSite(prev.length, meta.timeSlots.length))]);
   const removeRow = (idx) => setRows((prev) => prev.filter((_, i) => i !== idx));
 
   const openProof = async (row) => {
