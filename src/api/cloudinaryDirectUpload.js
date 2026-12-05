@@ -16,13 +16,10 @@ async function getUploadSignature(account, resourceType) {
   return res.json();
 }
 
-// General-purpose version of uploadVideoDirect below — straight to
-// Cloudinary from the browser, so a multi-photo submission (patrol
-// checkpoints, club checklists) never has to relay large payloads through a
-// serverless function's execution-time limit. `account` picks which
-// Cloudinary credentials/folder to use ("main" or "housekeeping");
-// `resourceType` is "image" (default), "video", or "raw".
-export async function uploadFileDirect(file, { account = "main", resourceType = "image" } = {}) {
+async function attemptUploadFileDirect(file, account, resourceType) {
+  // Fetches a fresh signature every attempt (not reused across retries) —
+  // Cloudinary signatures are timestamp-bound and a stale one from a first
+  // attempt could itself be why a retry fails.
   const { signature, timestamp, apiKey, cloudName, folder, transformation } = await getUploadSignature(
     account,
     resourceType
@@ -43,6 +40,26 @@ export async function uploadFileDirect(file, { account = "main", resourceType = 
   if (!res.ok) throw new Error("Upload failed");
   const data = await res.json();
   return data.secure_url;
+}
+
+// General-purpose version of uploadVideoDirect below — straight to
+// Cloudinary from the browser, so a multi-photo submission (patrol
+// checkpoints, club checklists) never has to relay large payloads through a
+// serverless function's execution-time limit. `account` picks which
+// Cloudinary credentials/folder to use ("main" or "housekeeping");
+// `resourceType` is "image" (default), "video", or "raw".
+//
+// Retries once on failure — a multi-photo form (e.g. Head Office's 12-
+// checkpoint Lobby form) uploads every photo concurrently via Promise.all,
+// which is all-or-nothing: without a retry, one transient network/Cloudinary
+// blip on a single photo fails the entire submission even though every
+// other photo uploaded fine.
+export async function uploadFileDirect(file, { account = "main", resourceType = "image" } = {}) {
+  try {
+    return await attemptUploadFileDirect(file, account, resourceType);
+  } catch {
+    return await attemptUploadFileDirect(file, account, resourceType);
+  }
 }
 
 // Uploads a video straight from the browser to Cloudinary using a
