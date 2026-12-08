@@ -64,6 +64,11 @@ export default function MeterReadingAdminReportPage() {
               render: (r) => (r.perDayReading == null ? "—" : r.spansDays > 1 ? `${r.perDayReading} (${r.spansDays}d)` : r.perDayReading),
             },
             { key: "md", header: "MD", render: (r) => r.md ?? "—" },
+            {
+              key: "perDayMd",
+              header: "Per Day MD",
+              render: (r) => (r.perDayMd == null ? "—" : r.mdSpansDays > 1 ? `${r.perDayMd} (${r.mdSpansDays}d)` : r.perDayMd),
+            },
             { key: "status", header: "Status", render: (r) => STATUS_LABELS[r.status] || r.status },
           ]}
           rows={loading ? [] : rows}

@@ -127,12 +127,13 @@ export default function MeterReadingDailyReportPage() {
                 <th className="text-left px-3 py-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 whitespace-nowrap">Meter Reading</th>
                 <th className="text-left px-3 py-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 whitespace-nowrap">Per Day Reading</th>
                 <th className="text-left px-3 py-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 whitespace-nowrap">MD</th>
+                <th className="text-left px-3 py-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 whitespace-nowrap">Per Day MD</th>
               </tr>
             </thead>
             <tbody>
               {filteredEntries.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-6 text-center text-sm text-subtext dark:text-gray-400">
+                  <td colSpan={6} className="px-4 py-6 text-center text-sm text-subtext dark:text-gray-400">
                     Is naam se koi site nahi mila.
                   </td>
                 </tr>
@@ -177,6 +178,9 @@ export default function MeterReadingDailyReportPage() {
                       onChange={(e) => updateEntry(idx, { md: e.target.value === "" ? null : e.target.value })}
                       className={inputClass}
                     />
+                  </td>
+                  <td className="px-3 py-2 whitespace-nowrap text-gray-600 dark:text-gray-400">
+                    {entry.perDayMd == null ? "—" : entry.mdSpansDays > 1 ? `${entry.perDayMd} (${entry.mdSpansDays}d)` : entry.perDayMd}
                   </td>
                 </tr>
               ))}
