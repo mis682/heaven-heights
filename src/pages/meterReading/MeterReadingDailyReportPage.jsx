@@ -145,7 +145,13 @@ export default function MeterReadingDailyReportPage() {
                     <ThemedSelect
                       disabled={isLocked}
                       value={entry.status}
-                      onChange={(v) => updateEntry(idx, { status: v, reading: v === "normal" ? entry.reading : null })}
+                      onChange={(v) =>
+                        updateEntry(idx, {
+                          status: v,
+                          reading: v === "normal" ? entry.reading : null,
+                          md: v === "normal" ? entry.md : null,
+                        })
+                      }
                       options={Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label }))}
                       className={inputClass + " flex items-center justify-between gap-2"}
                     />
@@ -173,7 +179,7 @@ export default function MeterReadingDailyReportPage() {
                       type="number"
                       inputMode="decimal"
                       step="any"
-                      disabled={isLocked}
+                      disabled={isLocked || entry.status !== "normal"}
                       value={entry.md ?? ""}
                       onChange={(e) => updateEntry(idx, { md: e.target.value === "" ? null : e.target.value })}
                       className={inputClass}
