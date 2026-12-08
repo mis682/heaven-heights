@@ -52,6 +52,7 @@ export default function MeterReadingSubmissionsPage() {
 
       <DataTable
         columns={[
+          { key: "readingDate", header: "Date" },
           { key: "submittedAt", header: "Submitted At", render: (r) => new Date(r.submittedAt).toLocaleString() },
           { key: "siteName", header: "Site Name" },
           { key: "submittedBy", header: "Authorised Person" },
@@ -75,6 +76,7 @@ export default function MeterReadingSubmissionsPage() {
       {viewing && (
         <Modal title={viewing.siteName} onClose={() => setViewing(null)}>
           <div className="space-y-2 text-sm">
+            <ViewRow label="Date" value={viewing.readingDate} />
             <ViewRow label="Submitted At" value={new Date(viewing.submittedAt).toLocaleString()} />
             <ViewRow label="Site Name" value={viewing.siteName} />
             <ViewRow label="Authorised Person" value={viewing.submittedBy} />

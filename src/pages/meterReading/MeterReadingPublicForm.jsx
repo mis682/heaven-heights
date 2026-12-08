@@ -1,14 +1,20 @@
 import React, { useEffect, useState } from "react";
 import { Gauge, CheckCircle2 } from "lucide-react";
 import ThemedSelect from "../../components/ThemedSelect";
+import ThemedDatePicker from "../../components/ThemedDatePicker";
 import CameraCapture from "../../components/CameraCapture";
 import { getMeterReadingMeta, createMeterReadingSubmission } from "../../api/meterReading";
 
 const OTHER = "Other";
 
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
 export default function MeterReadingPublicForm() {
   const [sites, setSites] = useState([]);
   const [authorisedPersons, setAuthorisedPersons] = useState([]);
+  const [readingDate, setReadingDate] = useState(today());
   const [siteSelect, setSiteSelect] = useState("");
   const [customSiteName, setCustomSiteName] = useState("");
   const [personSelect, setPersonSelect] = useState("");
@@ -51,6 +57,7 @@ export default function MeterReadingPublicForm() {
     const form = new FormData();
     form.append("siteName", siteName);
     form.append("submittedBy", submittedBy);
+    form.append("readingDate", readingDate);
     form.append("meterReading", meterReading);
     if (md !== "") form.append("md", md);
     if (meterImage) form.append("meterImage", meterImage.file);
@@ -65,7 +72,7 @@ export default function MeterReadingPublicForm() {
     }
   };
 
-  const canSubmit = siteName && submittedBy && meterReading !== "" && meterImage && !submitting;
+  const canSubmit = readingDate && siteName && submittedBy && meterReading !== "" && meterImage && !submitting;
 
   return (
     <div className="min-h-screen bg-[#F9FAFB] dark:bg-gray-900 px-4 py-8">
@@ -81,6 +88,11 @@ export default function MeterReadingPublicForm() {
         </div>
 
         <form onSubmit={submit} className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-5 space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Date</label>
+            <ThemedDatePicker value={readingDate} max={today()} onChange={setReadingDate} />
+          </div>
+
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Site Name</label>
             <ThemedSelect required value={siteSelect} onChange={setSiteSelect} options={[...sites, OTHER]} placeholder="Select site" />
