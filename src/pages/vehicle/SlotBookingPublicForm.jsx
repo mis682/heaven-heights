@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { CalendarClock, CheckCircle2 } from "lucide-react";
 import ThemedSelect from "../../components/ThemedSelect";
 import ThemedDatePicker from "../../components/ThemedDatePicker";
-import { getSlotBookingMeta, createSlotBooking } from "../../api/slotBooking";
+import { getSlotBookingMeta, createSlotBooking, getSlotBookingBookedSlots } from "../../api/slotBooking";
 
 function today() {
   return new Date().toISOString().slice(0, 10);
@@ -18,6 +18,7 @@ export default function SlotBookingPublicForm() {
   const [fromLocation, setFromLocation] = useState("");
   const [toLocation, setToLocation] = useState("");
   const [slotTiming, setSlotTiming] = useState("");
+  const [bookedSlots, setBookedSlots] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
@@ -28,6 +29,18 @@ export default function SlotBookingPublicForm() {
       setSlotTimings(m.slotTimings);
     });
   }, []);
+
+  // Re-fetch whenever the date changes, so a slot someone else just booked
+  // for that date disappears from the dropdown without a page refresh.
+  useEffect(() => {
+    if (!date) return;
+    getSlotBookingBookedSlots(date).then((slots) => {
+      setBookedSlots(slots);
+      setSlotTiming((prev) => (slots.includes(prev) ? "" : prev));
+    });
+  }, [date]);
+
+  const availableSlotTimings = slotTimings.filter((s) => !bookedSlots.includes(s));
 
   if (done) {
     return (
@@ -52,6 +65,12 @@ export default function SlotBookingPublicForm() {
       setDone(true);
     } catch (err) {
       setError(err.response?.data?.message || "Submission failed. Please try again.");
+      if (err.response?.status === 409) {
+        getSlotBookingBookedSlots(date).then((slots) => {
+          setBookedSlots(slots);
+          setSlotTiming("");
+        });
+      }
     } finally {
       setSubmitting(false);
     }
@@ -134,7 +153,10 @@ export default function SlotBookingPublicForm() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Slot Timing</label>
-            <ThemedSelect required value={slotTiming} onChange={setSlotTiming} options={slotTimings} placeholder="Select slot" />
+            <ThemedSelect required value={slotTiming} onChange={setSlotTiming} options={availableSlotTimings} placeholder="Select slot" />
+            {slotTimings.length > 0 && availableSlotTimings.length === 0 && (
+              <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">Is date ke saare slots book ho chuke hain.</p>
+            )}
           </div>
 
           {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}

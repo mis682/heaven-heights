@@ -4,6 +4,9 @@ export const getSlotBookingMeta = () => api.get("/slot-booking/meta").then((r) =
 
 export const createSlotBooking = (data) => api.post("/slot-booking", data).then((r) => r.data);
 
+export const getSlotBookingBookedSlots = (date) =>
+  api.get("/slot-booking/booked-slots", { params: { date } }).then((r) => r.data.bookedSlots);
+
 export const listSlotBookings = (params = {}) => api.get("/slot-booking", { params }).then((r) => r.data);
 
 export const assignSlotBookingVehicle = (id, vehicleName) =>
