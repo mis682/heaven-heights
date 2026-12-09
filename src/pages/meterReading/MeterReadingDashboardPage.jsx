@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { LineChart as LineChartIcon, Table2 } from "lucide-react";
 import PageHeader from "../../components/PageHeader";
 import ThemedSelect from "../../components/ThemedSelect";
 import ThemedDatePicker from "../../components/ThemedDatePicker";
+import DataTable from "../../components/DataTable";
 import { getMeterReadingMeta } from "../../api/meterReading";
 import api from "../../api/client";
 
@@ -77,6 +79,7 @@ export default function MeterReadingDashboardPage() {
   const [to, setTo] = useState(today());
   const [points, setPoints] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [view, setView] = useState("graph");
 
   useEffect(() => {
     getMeterReadingMeta().then((m) => setSites(m.sites));
@@ -117,6 +120,23 @@ export default function MeterReadingDashboardPage() {
         <ThemedDatePicker value={from} max={to} onChange={setFrom} />
         <span className="text-sm text-subtext dark:text-gray-400">to</span>
         <ThemedDatePicker value={to} max={today()} onChange={setTo} />
+
+        <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-gray-100 dark:bg-gray-900/40 ml-auto">
+          <button
+            onClick={() => setView("graph")}
+            title="Graph view"
+            className={`p-1.5 rounded-md ${view === "graph" ? "bg-white dark:bg-gray-800 text-primary shadow-sm" : "text-gray-500 dark:text-gray-400"}`}
+          >
+            <LineChartIcon size={16} />
+          </button>
+          <button
+            onClick={() => setView("table")}
+            title="Table view"
+            className={`p-1.5 rounded-md ${view === "table" ? "bg-white dark:bg-gray-800 text-primary shadow-sm" : "text-gray-500 dark:text-gray-400"}`}
+          >
+            <Table2 size={16} />
+          </button>
+        </div>
       </div>
 
       {!site ? (
@@ -127,15 +147,42 @@ export default function MeterReadingDashboardPage() {
         <div className="space-y-6">
           {missingDaysCount > 0 && (
             <p className="text-xs text-amber-600 dark:text-amber-400">
-              ⚠️ Is date range mein {missingDaysCount} din ka koi submission nahi mila — graph mein woh din gap ki tarah dikh raha hai (0 nahi).
+              ⚠️ Is date range mein {missingDaysCount} din ka koi submission nahi mila — {view === "graph" ? "graph" : "table"} mein woh din gap ki tarah dikh raha hai (0 nahi).
             </p>
           )}
-          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-4">
-            <LineChart points={points} valueKey="perDayReading" color="#F97316" label="Per Day Reading" />
-          </div>
-          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-4">
-            <LineChart points={points} valueKey="md" color="#4472C4" label="MD" />
-          </div>
+
+          {view === "graph" ? (
+            <>
+              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-4">
+                <LineChart points={points} valueKey="perDayReading" color="#F97316" label="Per Day Reading" />
+              </div>
+              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-4">
+                <LineChart points={points} valueKey="md" color="#4472C4" label="MD" />
+              </div>
+            </>
+          ) : (
+            <DataTable
+              rowKey="date"
+              columns={[
+                { key: "date", header: "Date" },
+                { key: "reading", header: "Meter Reading", render: (r) => r.reading ?? "—" },
+                {
+                  key: "perDayReading",
+                  header: "Per Day Reading",
+                  render: (r) => (r.perDayReading == null ? "—" : r.spansDays > 1 ? `${r.perDayReading} (${r.spansDays}d)` : r.perDayReading),
+                },
+                { key: "md", header: "MD", render: (r) => r.md ?? "—" },
+                {
+                  key: "perDayMd",
+                  header: "Per Day MD",
+                  render: (r) => (r.perDayMd == null ? "—" : r.mdSpansDays > 1 ? `${r.perDayMd} (${r.mdSpansDays}d)` : r.perDayMd),
+                },
+              ]}
+              rows={points}
+              emptyMessage="No records found"
+              emptyHint="Is date range mein koi submission nahi mila"
+            />
+          )}
         </div>
       )}
     </div>
