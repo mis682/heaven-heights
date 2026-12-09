@@ -1,0 +1,10 @@
+import api from "./client";
+
+export const getSlotBookingMeta = () => api.get("/slot-booking/meta").then((r) => r.data);
+
+export const createSlotBooking = (data) => api.post("/slot-booking", data).then((r) => r.data);
+
+export const listSlotBookings = (params = {}) => api.get("/slot-booking", { params }).then((r) => r.data);
+
+export const assignSlotBookingVehicle = (id, vehicleName) =>
+  api.put(`/slot-booking/${id}/vehicle`, { vehicleName }).then((r) => r.data);

@@ -149,6 +149,8 @@ import KeyHandoverSubmissionsPage from "./pages/security/KeyHandoverSubmissionsP
 import DailyBasisRidePublicForm from "./pages/vehicle/DailyBasisRidePublicForm";
 import VehicleRideSubmissionsPage from "./pages/vehicle/VehicleRideSubmissionsPage";
 import VehicleDailyReportPage from "./pages/vehicle/VehicleDailyReportPage";
+import SlotBookingPublicForm from "./pages/vehicle/SlotBookingPublicForm";
+import SlotBookingSubmissionsPage from "./pages/vehicle/SlotBookingSubmissionsPage";
 
 import MaintenanceAuditPublicForm from "./pages/maintenanceAudit/MaintenanceAuditPublicForm";
 import MaintenanceAuditSubmissionsPage from "./pages/maintenanceAudit/MaintenanceAuditSubmissionsPage";
@@ -199,6 +201,7 @@ export default function App() {
       <Route path="/pm-garden-city-form/:formNumber" element={<PmGardenCityPublicForm />} />
       <Route path="/maintenance-uniform-form" element={<MaintenanceUniformPublicForm />} />
       <Route path="/daily-basis-ride-form" element={<DailyBasisRidePublicForm />} />
+      <Route path="/slot-booking-form" element={<SlotBookingPublicForm />} />
       <Route path="/key-handover-form" element={<KeyHandoverPublicForm />} />
       <Route path="/maintenance-audit-form" element={<MaintenanceAuditPublicForm />} />
       <Route path="/meter-reading-form" element={<MeterReadingPublicForm />} />
@@ -1046,6 +1049,14 @@ export default function App() {
           element={
             <RequireAuth permission={{ module: "vehicleManagement", action: "view" }}>
               <VehicleDailyReportPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/vehicle/slot-booking/submissions"
+          element={
+            <RequireAuth permission={{ module: "vehicleManagement", action: "view" }}>
+              <SlotBookingSubmissionsPage />
             </RequireAuth>
           }
         />

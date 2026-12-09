@@ -1509,6 +1509,7 @@ export const NAV_SECTIONS = [
         children: [
           { label: "Daily Basis Ride — Submissions", path: "/vehicle/daily-basis-ride/submissions" },
           { label: "Vehicle Daily Report", path: "/vehicle/daily-basis-ride/daily-report" },
+          { label: "Slot Booking", path: "/vehicle/slot-booking/submissions" },
           { label: "Documentation", path: "/vehicle/documentation" },
         ],
       },
