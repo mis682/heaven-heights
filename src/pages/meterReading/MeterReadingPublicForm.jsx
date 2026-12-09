@@ -72,7 +72,7 @@ export default function MeterReadingPublicForm() {
     }
   };
 
-  const canSubmit = readingDate && siteName && submittedBy && meterReading !== "" && meterImage && !submitting;
+  const canSubmit = readingDate && siteName && submittedBy && meterReading !== "" && !submitting;
 
   return (
     <div className="min-h-screen bg-[#F9FAFB] dark:bg-gray-900 px-4 py-8">
@@ -159,7 +159,7 @@ export default function MeterReadingPublicForm() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Meter Reading Image</label>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Meter Reading Image (optional)</label>
             <CameraCapture label="Meter Image" onCapture={setMeterImage} />
           </div>
 
