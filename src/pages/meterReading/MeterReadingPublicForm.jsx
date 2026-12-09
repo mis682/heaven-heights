@@ -160,7 +160,7 @@ export default function MeterReadingPublicForm() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Meter Reading Image (optional)</label>
-            <CameraCapture label="Meter Image" onCapture={setMeterImage} />
+            <CameraCapture label="Meter Image" onCapture={setMeterImage} allowGallery />
           </div>
 
           {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
