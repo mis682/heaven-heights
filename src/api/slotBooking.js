@@ -11,3 +11,7 @@ export const listSlotBookings = (params = {}) => api.get("/slot-booking", { para
 
 export const assignSlotBookingVehicle = (id, vehicleName) =>
   api.put(`/slot-booking/${id}/vehicle`, { vehicleName }).then((r) => r.data);
+
+export const updateSlotBooking = (id, data) => api.put(`/slot-booking/${id}`, data).then((r) => r.data);
+
+export const deleteSlotBooking = (id) => api.delete(`/slot-booking/${id}`).then((r) => r.data);
