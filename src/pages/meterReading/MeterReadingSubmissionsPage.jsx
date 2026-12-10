@@ -1,19 +1,103 @@
 import React, { useEffect, useState } from "react";
-import { Link as LinkIcon, ExternalLink, Eye } from "lucide-react";
+import { Link as LinkIcon, ExternalLink, Eye, Pencil, Trash2, Save } from "lucide-react";
 import PageHeader from "../../components/PageHeader";
 import FilterBar, { Select } from "../../components/FilterBar";
 import DataTable from "../../components/DataTable";
 import Modal from "../../components/Modal";
-import { getMeterReadingMeta, listMeterReadingSubmissions } from "../../api/meterReading";
+import ThemedSelect from "../../components/ThemedSelect";
+import ThemedDatePicker from "../../components/ThemedDatePicker";
+import { alertMessage, confirmAction } from "../../utils/confirmDialog";
+import { useAuth } from "../../context/AuthContext";
+import {
+  getMeterReadingMeta,
+  listMeterReadingSubmissions,
+  updateMeterReadingSubmission,
+  deleteMeterReadingSubmission,
+} from "../../api/meterReading";
 import { cloudinaryThumbnailUrl } from "../../utils/cloudinary";
 
+function Field({ label, children }) {
+  return (
+    <div>
+      <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">{label}</label>
+      {children}
+    </div>
+  );
+}
+
+const inputClass =
+  "w-full px-3 py-2.5 rounded-xl border border-gray-300 dark:border-gray-700 text-sm text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/40";
+
+function EditModal({ submission, sites, authorisedPersons, onClose, onSaved }) {
+  const [siteName, setSiteName] = useState(submission.siteName);
+  const [submittedBy, setSubmittedBy] = useState(submission.submittedBy);
+  const [readingDate, setReadingDate] = useState(submission.readingDate);
+  const [meterReading, setMeterReading] = useState(submission.meterReading);
+  const [md, setMd] = useState(submission.md ?? "");
+  const [saving, setSaving] = useState(false);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      const updated = await updateMeterReadingSubmission(submission._id, {
+        siteName,
+        submittedBy,
+        readingDate,
+        meterReading,
+        md,
+      });
+      onSaved(updated);
+      await alertMessage("Submission updated.", { title: "Saved", icon: "success" });
+      onClose();
+    } catch (err) {
+      await alertMessage(err.response?.data?.message || "Update failed — please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal title="Edit Meter Reading" onClose={onClose}>
+      <div className="space-y-4">
+        <Field label="Date">
+          <ThemedDatePicker value={readingDate} onChange={setReadingDate} />
+        </Field>
+        <Field label="Site Name">
+          <ThemedSelect value={siteName} onChange={setSiteName} options={sites} placeholder="Select site" />
+        </Field>
+        <Field label="Authorised Person">
+          <ThemedSelect value={submittedBy} onChange={setSubmittedBy} options={authorisedPersons} placeholder="Select person" />
+        </Field>
+        <Field label="Meter Reading">
+          <input type="number" inputMode="decimal" step="any" value={meterReading} onChange={(e) => setMeterReading(e.target.value)} className={inputClass} />
+        </Field>
+        <Field label="MD">
+          <input type="number" inputMode="decimal" step="any" value={md} onChange={(e) => setMd(e.target.value)} className={inputClass} />
+        </Field>
+        <button
+          onClick={save}
+          disabled={saving}
+          className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:opacity-90 disabled:opacity-50"
+        >
+          <Save size={16} /> {saving ? "Saving..." : "Save"}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
 export default function MeterReadingSubmissionsPage() {
+  const { hasPermission } = useAuth();
+  const canEdit = hasPermission("meterReading", "edit");
+  const canDelete = hasPermission("meterReading", "delete");
   const [sites, setSites] = useState([]);
+  const [authorisedPersons, setAuthorisedPersons] = useState([]);
   const [siteFilter, setSiteFilter] = useState("");
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [viewing, setViewing] = useState(null);
+  const [editing, setEditing] = useState(null);
 
   const formUrl = `${window.location.origin}/meter-reading-form`;
   const copyLink = async () => {
@@ -23,7 +107,10 @@ export default function MeterReadingSubmissionsPage() {
   };
 
   useEffect(() => {
-    getMeterReadingMeta().then((m) => setSites(m.sites));
+    getMeterReadingMeta().then((m) => {
+      setSites(m.sites);
+      setAuthorisedPersons(m.authorisedPersons);
+    });
   }, []);
 
   useEffect(() => {
@@ -33,6 +120,13 @@ export default function MeterReadingSubmissionsPage() {
       setLoading(false);
     });
   }, [siteFilter]);
+
+  const remove = async (id) => {
+    const proceed = await confirmAction({ title: "Delete submission?", text: "Delete this meter reading submission?", confirmText: "Delete", danger: true });
+    if (!proceed) return;
+    await deleteMeterReadingSubmission(id);
+    setSubmissions((prev) => prev.filter((s) => s._id !== id));
+  };
 
   return (
     <div>
@@ -62,9 +156,21 @@ export default function MeterReadingSubmissionsPage() {
             key: "actions",
             header: "Actions",
             render: (r) => (
-              <button onClick={() => setViewing(r)} className="text-gray-500 dark:text-gray-400 hover:text-primary">
-                <Eye size={16} />
-              </button>
+              <div className="flex gap-3">
+                <button onClick={() => setViewing(r)} className="text-gray-500 dark:text-gray-400 hover:text-primary" title="View">
+                  <Eye size={16} />
+                </button>
+                {canEdit && (
+                  <button onClick={() => setEditing(r)} className="text-gray-500 dark:text-gray-400 hover:text-primary" title="Edit">
+                    <Pencil size={16} />
+                  </button>
+                )}
+                {canDelete && (
+                  <button onClick={() => remove(r._id)} className="text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400" title="Delete">
+                    <Trash2 size={16} />
+                  </button>
+                )}
+              </div>
             ),
           },
         ]}
@@ -94,6 +200,16 @@ export default function MeterReadingSubmissionsPage() {
             </a>
           )}
         </Modal>
+      )}
+
+      {editing && (
+        <EditModal
+          submission={editing}
+          sites={sites}
+          authorisedPersons={authorisedPersons}
+          onClose={() => setEditing(null)}
+          onSaved={(updated) => setSubmissions((prev) => prev.map((s) => (s._id === updated._id ? updated : s)))}
+        />
       )}
     </div>
   );
