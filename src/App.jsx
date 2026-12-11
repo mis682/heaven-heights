@@ -164,7 +164,6 @@ import DoerManagementPage from "./pages/mis/DoerManagementPage";
 import MisKpiPage from "./pages/mis/MisKpiPage";
 import SecurityKpiPage from "./pages/mis/SecurityKpiPage";
 
-import GuardMasterDataPage from "./pages/admin/GuardMasterDataPage";
 import MaintenanceStaffPage from "./pages/admin/MaintenanceStaffPage";
 import PrintIdCardsPage from "./pages/admin/PrintIdCardsPage";
 import UserManagementPage from "./pages/admin/UserManagementPage";
@@ -1157,14 +1156,6 @@ export default function App() {
           element={
             <RequireAuth permission={{ module: "guards", action: "edit" }}>
               <PrintIdCardsPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/admin/guards"
-          element={
-            <RequireAuth permission={{ module: "guards", action: "view" }}>
-              <GuardMasterDataPage />
             </RequireAuth>
           }
         />

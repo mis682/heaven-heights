@@ -1558,7 +1558,6 @@ export const NAV_SECTIONS = [
         path: "/admin/maintenance-staff",
         permission: { module: "maintenanceStaff", action: "view" },
       },
-      { label: "Guard Master Data", path: "/admin/guards", permission: { module: "guards", action: "view" } },
       { label: "User Management", path: "/admin/users", permission: { module: "users", action: "view" } },
     ],
   },
