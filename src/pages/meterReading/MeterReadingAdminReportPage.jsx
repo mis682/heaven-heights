@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
+import { FileText } from "lucide-react";
 import PageHeader from "../../components/PageHeader";
 import ThemedSelect from "../../components/ThemedSelect";
 import ThemedDatePicker from "../../components/ThemedDatePicker";
 import DataTable from "../../components/DataTable";
-import { getMeterReadingReportMeta, getMeterReadingSiteHistory } from "../../api/meterReadingReport";
+import { getMeterReadingReportMeta, getMeterReadingSiteHistory, meterReadingSiteHistoryExportPdfUrl } from "../../api/meterReadingReport";
 
 function today() {
   return new Date().toISOString().slice(0, 10);
@@ -42,7 +43,15 @@ export default function MeterReadingAdminReportPage() {
 
   return (
     <div>
-      <PageHeader title="Meter Reading — Admin Report View" subtitle="Ek site chunein, uska submitted daily reading history dekhein." />
+      <PageHeader
+        title="Meter Reading — Admin Report View"
+        subtitle="Ek site chunein, uska submitted daily reading history dekhein."
+        primaryAction={
+          site && rows.length > 0
+            ? { label: "Download PDF", icon: <FileText size={16} />, onClick: () => window.open(meterReadingSiteHistoryExportPdfUrl(site, from, to), "_blank") }
+            : undefined
+        }
+      />
 
       <div className="flex flex-wrap items-center gap-3 mb-4">
         <ThemedSelect value={site} onChange={setSite} options={sites} placeholder="Select site" className="max-w-[280px] px-3 py-2.5 rounded-xl border border-gray-300 dark:border-gray-700 text-sm text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/40 flex items-center justify-between gap-2" />

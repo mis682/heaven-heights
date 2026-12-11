@@ -17,6 +17,9 @@ export const listSubmittedMeterReadingReports = (params = {}) => api.get("/meter
 export const getMeterReadingSiteHistory = (site, from, to) =>
   api.get("/meter-reading-report/site-history", { params: { site, from, to } }).then((r) => r.data);
 
+export const meterReadingSiteHistoryExportPdfUrl = (site, from, to) =>
+  `${apiOrigin}/api/meter-reading-report/site-history/export-pdf?site=${encodeURIComponent(site)}&from=${from}&to=${to}`;
+
 export const getMeterReadingKpi = (from, to) => api.get("/meter-reading-report/kpi", { params: { from, to } }).then((r) => r.data);
 
 export const meterReadingReportExportUrl = (id) => `${apiOrigin}/api/meter-reading-report/${id}/export`;

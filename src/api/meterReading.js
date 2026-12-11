@@ -1,6 +1,9 @@
-import api from "./client";
+import api, { apiOrigin } from "./client";
 
 export const getMeterReadingMeta = () => api.get("/meter-reading/meta").then((r) => r.data);
+
+export const meterReadingDashboardExportPdfUrl = (siteName, from, to) =>
+  `${apiOrigin}/api/meter-reading/dashboard/export-pdf?siteName=${encodeURIComponent(siteName)}&from=${from}&to=${to}`;
 
 export const createMeterReadingSubmission = (formData) =>
   api.post("/meter-reading", formData, { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);

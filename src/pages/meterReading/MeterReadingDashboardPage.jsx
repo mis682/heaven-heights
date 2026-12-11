@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { LineChart as LineChartIcon, Table2 } from "lucide-react";
+import { LineChart as LineChartIcon, Table2, FileText } from "lucide-react";
 import PageHeader from "../../components/PageHeader";
 import ThemedSelect from "../../components/ThemedSelect";
 import ThemedDatePicker from "../../components/ThemedDatePicker";
 import DataTable from "../../components/DataTable";
-import { getMeterReadingMeta } from "../../api/meterReading";
+import { getMeterReadingMeta, meterReadingDashboardExportPdfUrl } from "../../api/meterReading";
 import api from "../../api/client";
 
 function today() {
@@ -107,6 +107,11 @@ export default function MeterReadingDashboardPage() {
       <PageHeader
         title="Meter Reading — Dashboard"
         subtitle="Automatic, public-form submissions se seedha — coordinator review ka wait nahi karta."
+        primaryAction={
+          site && points.length > 0
+            ? { label: "Download PDF", icon: <FileText size={16} />, onClick: () => window.open(meterReadingDashboardExportPdfUrl(site, from, to), "_blank") }
+            : undefined
+        }
       />
 
       <div className="flex flex-wrap items-center gap-3 mb-4">
