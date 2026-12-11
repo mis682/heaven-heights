@@ -130,7 +130,6 @@ import FireMockDrillDailyReportPage from "./pages/security/firemockdrill/FireMoc
 import FireMockDrillAdminReportPage from "./pages/security/firemockdrill/FireMockDrillAdminReportPage";
 import FireMockDrillKpiPage from "./pages/security/firemockdrill/FireMockDrillKpiPage";
 
-import AttendancePage from "./pages/attendance/AttendancePage";
 import ScanAttendancePage from "./pages/attendance/ScanAttendancePage";
 import PublicScanAttendancePage from "./pages/attendance/PublicScanAttendancePage";
 import AttendanceRecordsPage from "./pages/attendance/AttendanceRecordsPage";
@@ -946,14 +945,6 @@ export default function App() {
           }
         />
 
-        <Route
-          path="/attendance"
-          element={
-            <RequireAuth permission={{ module: "attendance", action: "edit" }}>
-              <AttendancePage />
-            </RequireAuth>
-          }
-        />
         <Route
           path="/attendance/scan"
           element={

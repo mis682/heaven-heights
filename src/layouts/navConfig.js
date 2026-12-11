@@ -1494,7 +1494,6 @@ export const NAV_SECTIONS = [
       {
         label: "Attendance",
         children: [
-          { label: "Daily Attendance", path: "/attendance", permission: { module: "attendance", action: "edit" } },
           { label: "Scan Attendance", path: "/attendance/scan", permission: { module: "attendance", action: "edit" } },
           { label: "Attendance Records", path: "/attendance/records", permission: { module: "attendance", action: "view" } },
           { label: "Team Attendance", path: "/attendance/team", permission: { module: "attendance", action: "view" } },

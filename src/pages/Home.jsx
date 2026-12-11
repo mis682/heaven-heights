@@ -15,7 +15,7 @@ const TILES = [
   { label: "Night Guard", path: "/security/night-guard/submissions", icon: Shield, color: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300" },
   {
     label: "Attendance",
-    path: "/attendance",
+    path: "/attendance/scan",
     icon: Clock,
     color: "bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-400",
     permission: { module: "attendance", action: "edit" },
