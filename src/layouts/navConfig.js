@@ -1492,7 +1492,7 @@ export const NAV_SECTIONS = [
         ],
       },
       {
-        label: "Attendance",
+        label: "HRMS_HH",
         children: [
           { label: "Scan Attendance", path: "/attendance/scan", permission: { module: "attendance", action: "edit" } },
           { label: "Attendance Records", path: "/attendance/records", permission: { module: "attendance", action: "view" } },
