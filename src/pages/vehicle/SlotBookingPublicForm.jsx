@@ -10,14 +10,14 @@ function today() {
 
 export default function SlotBookingPublicForm() {
   const [departments, setDepartments] = useState([]);
-  const [slotTimings, setSlotTimings] = useState([]);
+  const [allSlotTimings, setAllSlotTimings] = useState([]);
   const [date, setDate] = useState(today());
   const [department, setDepartment] = useState("");
   const [personName, setPersonName] = useState("");
   const [description, setDescription] = useState("");
   const [fromLocation, setFromLocation] = useState("");
   const [toLocation, setToLocation] = useState("");
-  const [slotTiming, setSlotTiming] = useState("");
+  const [slotTimings, setSlotTimings] = useState([]);
   const [remarks, setRemarks] = useState("");
   const [bookedSlots, setBookedSlots] = useState([]);
   const [submitting, setSubmitting] = useState(false);
@@ -27,7 +27,7 @@ export default function SlotBookingPublicForm() {
   useEffect(() => {
     getSlotBookingMeta().then((m) => {
       setDepartments(m.departments);
-      setSlotTimings(m.slotTimings);
+      setAllSlotTimings(m.slotTimings);
     });
   }, []);
 
@@ -37,11 +37,11 @@ export default function SlotBookingPublicForm() {
     if (!date) return;
     getSlotBookingBookedSlots(date).then((slots) => {
       setBookedSlots(slots);
-      setSlotTiming((prev) => (slots.includes(prev) ? "" : prev));
+      setSlotTimings((prev) => prev.filter((s) => !slots.includes(s)));
     });
   }, [date]);
 
-  const availableSlotTimings = slotTimings.filter((s) => !bookedSlots.includes(s));
+  const availableSlotTimings = allSlotTimings.filter((s) => !bookedSlots.includes(s));
 
   if (done) {
     return (
@@ -57,28 +57,52 @@ export default function SlotBookingPublicForm() {
     );
   }
 
+  // One or more slots can be picked at once (e.g. a trip spanning several
+  // consecutive slots) — each becomes its own booking under the hood (same
+  // schema, same per-slot double-booking protection), submitted one at a
+  // time so a slot someone else just took doesn't block the rest.
   const submit = async (e) => {
     e.preventDefault();
     setError("");
     setSubmitting(true);
-    try {
-      await createSlotBooking({ date, department, personName, description, fromLocation, toLocation, slotTiming, remarks });
-      setDone(true);
-    } catch (err) {
-      setError(err.response?.data?.message || "Submission failed. Please try again.");
-      if (err.response?.status === 409) {
-        getSlotBookingBookedSlots(date).then((slots) => {
-          setBookedSlots(slots);
-          setSlotTiming("");
-        });
+
+    const succeeded = [];
+    const failed = [];
+    for (const slot of slotTimings) {
+      try {
+        await createSlotBooking({ date, department, personName, description, fromLocation, toLocation, slotTiming: slot, remarks });
+        succeeded.push(slot);
+      } catch (err) {
+        failed.push(slot);
       }
-    } finally {
-      setSubmitting(false);
     }
+    setSubmitting(false);
+
+    if (failed.length === 0) {
+      setDone(true);
+      return;
+    }
+
+    setError(
+      succeeded.length > 0
+        ? `${succeeded.length} slot(s) book ho gaye. ${failed.length} slot(s) book nahi ho paaye (already taken ho chuke): ${failed.join(", ")}.`
+        : "Selected slot(s) already book ho chuke hain — koi aur slot select karein."
+    );
+    getSlotBookingBookedSlots(date).then((slots) => {
+      setBookedSlots(slots);
+      setSlotTimings((prev) => prev.filter((s) => failed.includes(s) && !slots.includes(s)));
+    });
   };
 
   const canSubmit =
-    date && department && personName.trim() && description.trim() && fromLocation.trim() && toLocation.trim() && slotTiming && !submitting;
+    date &&
+    department &&
+    personName.trim() &&
+    description.trim() &&
+    fromLocation.trim() &&
+    toLocation.trim() &&
+    slotTimings.length > 0 &&
+    !submitting;
 
   return (
     <div className="min-h-screen bg-[#F9FAFB] dark:bg-gray-900 px-4 py-8">
@@ -153,9 +177,9 @@ export default function SlotBookingPublicForm() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Slot Timing</label>
-            <ThemedSelect required value={slotTiming} onChange={setSlotTiming} options={availableSlotTimings} placeholder="Select slot" />
-            {slotTimings.length > 0 && availableSlotTimings.length === 0 && (
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Slot Timing (ek se zyada select kar sakte hain)</label>
+            <ThemedSelect multiple required value={slotTimings} onChange={setSlotTimings} options={availableSlotTimings} placeholder="Select slot(s)" />
+            {availableSlotTimings.length === 0 && (
               <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">Is date ke saare slots book ho chuke hain.</p>
             )}
           </div>
