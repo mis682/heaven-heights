@@ -52,7 +52,7 @@ export default function GCHousekeepingSubmissionsPage() {
     <div>
       <PageHeader
         title="Garden City Housekeeping — Submissions"
-        subtitle="Checkpoint photo responses across all 4 Garden City housekeeping forms."
+        subtitle="Checkpoint photo responses across all 3 Garden City housekeeping forms."
       />
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">

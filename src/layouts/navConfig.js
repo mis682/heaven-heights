@@ -11,16 +11,15 @@ const PATROL_SITES = [
 // Manager's don't, so this preserves the original role split while now
 // being driven by each user's actual permissions rather than their role name.
 
-// Garden City's 150 housekeeping checkpoints are split across 4 public forms
+// Garden City's 100 housekeeping checkpoints are split across 3 public forms
 // so no single person has to photograph all of them in one sitting — each
 // form covers a fixed, non-overlapping checkpoint range. Mirrors
 // server/constants/gcHousekeepingForms.js — kept in sync manually, same
 // convention as PATROL_SITES above (static, rarely changes).
 export const GC_HOUSEKEEPING_FORMS = [
-  { formNumber: 1, label: "GC Form 1", checkpointStart: 1, checkpointEnd: 40 },
-  { formNumber: 2, label: "GC Form 2", checkpointStart: 41, checkpointEnd: 80 },
-  { formNumber: 3, label: "GC Form 3", checkpointStart: 81, checkpointEnd: 120 },
-  { formNumber: 4, label: "GC Form 4", checkpointStart: 121, checkpointEnd: 150 },
+  { formNumber: 1, label: "GC Form 1", checkpointStart: 1, checkpointEnd: 35 },
+  { formNumber: 2, label: "GC Form 2", checkpointStart: 36, checkpointEnd: 70 },
+  { formNumber: 3, label: "GC Form 3", checkpointStart: 71, checkpointEnd: 100 },
 ];
 
 // Garden City Club forms — unlike Garden City's numbered Checkpoint-1..150

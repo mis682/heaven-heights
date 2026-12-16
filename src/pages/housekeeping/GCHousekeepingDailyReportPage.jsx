@@ -20,9 +20,9 @@ function today() {
 }
 
 // Mirrors GardenCityDailyReportPage.jsx under Security, but simpler — no
-// guard/time columns, just a fixed Checkpoint-1..150 list and one status per
+// guard/time columns, just a fixed Checkpoint-1..100 list and one status per
 // checkpoint for the picked date. Picking a date that has no report yet
-// pre-populates all 150 rows at once (from the server's fixed schedule),
+// pre-populates all 100 rows at once (from the server's fixed schedule),
 // so the coordinator only ever sets statuses, never adds rows by hand.
 export default function GCHousekeepingDailyReportPage() {
   const { user } = useAuth();
