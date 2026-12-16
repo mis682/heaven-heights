@@ -39,6 +39,7 @@ function ViewModal({ booking, onClose }) {
           ["From", booking.fromLocation],
           ["To", booking.toLocation],
           ["Slot Timing", booking.slotTiming],
+          ["Remarks", booking.remarks || "—"],
           ["Vehicle Name", booking.vehicleName || "—"],
         ].map(([label, value]) => (
           <div key={label}>
@@ -59,12 +60,13 @@ function EditModal({ booking, departments, slotTimings, onClose, onSaved }) {
   const [fromLocation, setFromLocation] = useState(booking.fromLocation);
   const [toLocation, setToLocation] = useState(booking.toLocation);
   const [slotTiming, setSlotTiming] = useState(booking.slotTiming);
+  const [remarks, setRemarks] = useState(booking.remarks || "");
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
     setSaving(true);
     try {
-      const updated = await updateSlotBooking(booking._id, { date, department, personName, description, fromLocation, toLocation, slotTiming });
+      const updated = await updateSlotBooking(booking._id, { date, department, personName, description, fromLocation, toLocation, slotTiming, remarks });
       onSaved(updated);
       await alertMessage("Slot booking updated.", { title: "Saved", icon: "success" });
       onClose();
@@ -98,6 +100,9 @@ function EditModal({ booking, departments, slotTimings, onClose, onSaved }) {
         </Field>
         <Field label="Slot Timing">
           <ThemedSelect value={slotTiming} onChange={setSlotTiming} options={slotTimings} placeholder="Select slot" />
+        </Field>
+        <Field label="Remarks (if Extra Slot need then pls mention)">
+          <textarea value={remarks} onChange={(e) => setRemarks(e.target.value)} rows={2} className={inputClass} />
         </Field>
         <button
           onClick={save}

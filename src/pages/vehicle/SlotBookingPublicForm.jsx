@@ -18,6 +18,7 @@ export default function SlotBookingPublicForm() {
   const [fromLocation, setFromLocation] = useState("");
   const [toLocation, setToLocation] = useState("");
   const [slotTiming, setSlotTiming] = useState("");
+  const [remarks, setRemarks] = useState("");
   const [bookedSlots, setBookedSlots] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
@@ -61,7 +62,7 @@ export default function SlotBookingPublicForm() {
     setError("");
     setSubmitting(true);
     try {
-      await createSlotBooking({ date, department, personName, description, fromLocation, toLocation, slotTiming });
+      await createSlotBooking({ date, department, personName, description, fromLocation, toLocation, slotTiming, remarks });
       setDone(true);
     } catch (err) {
       setError(err.response?.data?.message || "Submission failed. Please try again.");
@@ -157,6 +158,17 @@ export default function SlotBookingPublicForm() {
             {slotTimings.length > 0 && availableSlotTimings.length === 0 && (
               <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">Is date ke saare slots book ho chuke hain.</p>
             )}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Remarks (if Extra Slot need then pls mention)</label>
+            <textarea
+              value={remarks}
+              onChange={(e) => setRemarks(e.target.value)}
+              rows={2}
+              placeholder="Optional"
+              className="w-full px-3 py-2.5 rounded-xl border border-gray-300 dark:border-gray-700 text-sm text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/40"
+            />
           </div>
 
           {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
