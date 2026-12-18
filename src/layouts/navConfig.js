@@ -1072,6 +1072,9 @@ export const HEAD_OFFICE_FORMS = [
 
 // Eden Garden forms — same shape as REGAL_GARDEN_FORMS. Mirrors
 // backend/constants/edenGardenForms.js — kept in sync manually.
+// Floors not listed here have just 1 dustbin.
+const EG_DUSTBIN_COUNTS = { 2: 2, 5: 2, 7: 2, 10: 2 };
+
 export const EDEN_GARDEN_FORMS = [
   {
     formNumber: 1,
@@ -1079,9 +1082,15 @@ export const EDEN_GARDEN_FORMS = [
     checkpoints: Array.from({ length: 10 }, (_, i) => i + 1)
       .flatMap((floor) => {
         const suffix = floor === 1 ? "st" : floor === 2 ? "nd" : floor === 3 ? "rd" : "th";
+        const dustbinCount = EG_DUSTBIN_COUNTS[floor] || 1;
+        const dustbins = Array.from({ length: dustbinCount }, (_, i) => ({
+          label: `Dustbin-${i + 1} (${floor}${suffix} Floor)`,
+          type: "photo",
+        }));
         return [
           { label: `Corridor-1 (${floor}${suffix} Floor)`, type: "photo" },
           { label: `Corridor-2 (${floor}${suffix} Floor)`, type: "photo" },
+          ...dustbins,
         ];
       })
       .concat({ label: "Fire System (Terrace Floor)", type: "photo" }),
