@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { Save, Send, Lock, FileText, Download, Search } from "lucide-react";
+import { Save, Send, Lock, Unlock, FileText, Download, Search } from "lucide-react";
 import PageHeader from "../../components/PageHeader";
 import ThemedSelect from "../../components/ThemedSelect";
 import ThemedDatePicker from "../../components/ThemedDatePicker";
-import { alertMessage } from "../../utils/confirmDialog";
+import { alertMessage, confirmAction } from "../../utils/confirmDialog";
 import { useAuth } from "../../context/AuthContext";
 import {
   getMeterReadingReportMeta,
   getMeterReadingReportByDate,
   saveMeterReadingReportDraft,
   submitMeterReadingReport,
+  unlockMeterReadingReport,
   meterReadingReportExportUrl,
   meterReadingReportExportPdfUrl,
 } from "../../api/meterReadingReport";
@@ -50,6 +51,23 @@ export default function MeterReadingDailyReportPage() {
   const isLocked = report?.status === "submitted";
 
   const updateEntry = (idx, patch) => setEntries((prev) => prev.map((e, i) => (i === idx ? { ...e, ...patch } : e)));
+
+  const handleUnlock = async () => {
+    const proceed = await confirmAction({
+      title: "Unlock this report?",
+      text: "Report dobara editable ho jayegi — correction ke baad usse dobara Submit karna zaroori hai.",
+      confirmText: "Unlock",
+    });
+    if (!proceed) return;
+    await unlockMeterReadingReport(report._id);
+    // Re-fetch via the enriched by-date endpoint rather than using the raw
+    // unlock response directly — Per Day Reading/MD need the same
+    // prior-reading lookup enrichReport does, which the bare unlock
+    // response doesn't include.
+    const refreshed = await getMeterReadingReportByDate(date);
+    setReport(refreshed);
+    setEntries(refreshed.entries);
+  };
 
   const persist = async (targetStatus) => {
     setSaving(true);
@@ -111,9 +129,17 @@ export default function MeterReadingDailyReportPage() {
           />
         </div>
         {isLocked && (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs font-semibold">
-            <Lock size={12} /> Submitted — read only (ask Admin to unlock)
-          </span>
+          <>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs font-semibold">
+              <Lock size={12} /> Submitted — read only
+            </span>
+            <button
+              onClick={handleUnlock}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-xs font-semibold hover:bg-amber-200 dark:hover:bg-amber-900/50"
+            >
+              <Unlock size={12} /> Unlock for correction
+            </button>
+          </>
         )}
       </div>
 
