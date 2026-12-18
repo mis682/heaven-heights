@@ -1074,26 +1074,34 @@ export const HEAD_OFFICE_FORMS = [
 // backend/constants/edenGardenForms.js — kept in sync manually.
 // Floors not listed here have just 1 dustbin.
 const EG_DUSTBIN_COUNTS = { 2: 2, 5: 2, 7: 2, 10: 2 };
+const EG_FLOORS = Array.from({ length: 10 }, (_, i) => i + 1);
+const egFloorSuffix = (floor) => (floor === 1 ? "st" : floor === 2 ? "nd" : floor === 3 ? "rd" : "th");
 
 export const EDEN_GARDEN_FORMS = [
   {
     formNumber: 1,
     label: "EG Form-1",
-    checkpoints: Array.from({ length: 10 }, (_, i) => i + 1)
-      .flatMap((floor) => {
-        const suffix = floor === 1 ? "st" : floor === 2 ? "nd" : floor === 3 ? "rd" : "th";
-        const dustbinCount = EG_DUSTBIN_COUNTS[floor] || 1;
-        const dustbins = Array.from({ length: dustbinCount }, (_, i) => ({
-          label: `Dustbin-${i + 1} (${floor}${suffix} Floor)`,
-          type: "photo",
-        }));
+    // All corridors (floor by floor), then all dustbins (floor by floor),
+    // then Fire System last — grouped by checkpoint type rather than
+    // interleaved per floor.
+    checkpoints: [
+      ...EG_FLOORS.flatMap((floor) => {
+        const suffix = egFloorSuffix(floor);
         return [
           { label: `Corridor-1 (${floor}${suffix} Floor)`, type: "photo" },
           { label: `Corridor-2 (${floor}${suffix} Floor)`, type: "photo" },
-          ...dustbins,
         ];
-      })
-      .concat({ label: "Fire System (Terrace Floor)", type: "photo" }),
+      }),
+      ...EG_FLOORS.flatMap((floor) => {
+        const suffix = egFloorSuffix(floor);
+        const dustbinCount = EG_DUSTBIN_COUNTS[floor] || 1;
+        return Array.from({ length: dustbinCount }, (_, i) => ({
+          label: `Dustbin-${i + 1} (${floor}${suffix} Floor)`,
+          type: "photo",
+        }));
+      }),
+      { label: "Fire System (Terrace Floor)", type: "photo" },
+    ],
   },
   {
     formNumber: 2,
