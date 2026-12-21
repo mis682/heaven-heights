@@ -37,14 +37,35 @@ function applyThemeColor(hex) {
   root.style.setProperty("--color-primary-dark", shade(hex, -0.2));
 }
 
+// "light" | "dark" | "system" — "system" follows the OS's prefers-color-scheme
+// live, same as leaving no explicit choice would on most apps. Older stored
+// values were just "dark"/"light" from the old binary toggle, which still
+// read in fine here; a first-ever visit with nothing stored defaults to
+// "system" instead of the old hardcoded light default.
 export function ThemeProvider({ children }) {
-  const [dark, setDark] = useState(() => localStorage.getItem("hh_theme") === "dark");
+  const [mode, setMode] = useState(() => localStorage.getItem("hh_theme") || "system");
+  const [systemPrefersDark, setSystemPrefersDark] = useState(
+    () => window.matchMedia?.("(prefers-color-scheme: dark)").matches || false
+  );
   const [themeColor, setThemeColorState] = useState(() => localStorage.getItem("hh_theme_color") || DEFAULT_COLOR);
+
+  const dark = mode === "system" ? systemPrefersDark : mode === "dark";
+
+  useEffect(() => {
+    const mql = window.matchMedia?.("(prefers-color-scheme: dark)");
+    if (!mql) return;
+    const onChange = (e) => setSystemPrefersDark(e.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
-    localStorage.setItem("hh_theme", dark ? "dark" : "light");
   }, [dark]);
+
+  useEffect(() => {
+    localStorage.setItem("hh_theme", mode);
+  }, [mode]);
 
   useEffect(() => {
     applyThemeColor(themeColor);
@@ -55,7 +76,7 @@ export function ThemeProvider({ children }) {
   const getThemeColor = () => themeColor;
 
   return (
-    <ThemeContext.Provider value={{ dark, toggle: () => setDark((d) => !d), themeColor, setThemeColor, getThemeColor }}>
+    <ThemeContext.Provider value={{ dark, mode, setMode, themeColor, setThemeColor, getThemeColor }}>
       {children}
     </ThemeContext.Provider>
   );
