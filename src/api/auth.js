@@ -10,3 +10,9 @@ export const verifySession = (token) =>
     .post("/auth/verify", { token })
     .then(() => true)
     .catch((err) => (err.response?.status === 401 ? false : true));
+
+export const updateMyPhoto = (file) => {
+  const form = new FormData();
+  form.append("photo", file);
+  return api.put("/auth/me/photo", form, { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
+};

@@ -46,13 +46,18 @@ export function AuthProvider({ children }) {
   };
   const logout = () => setUser(null);
 
+  // Merges a partial field (e.g. a freshly-uploaded photo URL) into the
+  // stored user — there's no "refetch full profile" endpoint, so the login
+  // response is the only source of truth the client keeps for these fields.
+  const updateUser = (patch) => setUser((prev) => (prev ? { ...prev, ...patch } : prev));
+
   const hasPermission = (moduleKey, action) => {
     if (!user) return false;
     if (user.role === "Admin") return true;
     return !!user.permissions?.[moduleKey]?.[action];
   };
 
-  return <AuthContext.Provider value={{ user, login, logout, hasPermission }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, login, logout, updateUser, hasPermission }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

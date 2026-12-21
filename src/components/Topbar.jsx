@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Menu, Sun, Moon, Monitor, Maximize, LogOut } from "lucide-react";
+import { Menu, Sun, Moon, Monitor, Maximize, LogOut, Camera, Loader2 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
+import { updateMyPhoto } from "../api/auth";
+import { cloudinaryThumbnailUrl } from "../utils/cloudinary";
 
 const THEME_OPTIONS = [
   { mode: "light", label: "Light", icon: Sun },
@@ -11,10 +13,29 @@ const THEME_OPTIONS = [
 
 export default function Topbar({ onToggleSidebar }) {
   const { dark, mode, setMode } = useTheme();
-  const { user, logout } = useAuth();
+  const { user, logout, updateUser } = useAuth();
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const themeMenuRef = useRef(null);
   const [isFullscreen, setIsFullscreen] = useState(Boolean(document.fullscreenElement));
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const photoInputRef = useRef(null);
+
+  const handlePhotoChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setUploadingPhoto(true);
+    try {
+      const { photo } = await updateMyPhoto(file);
+      updateUser({ photo });
+    } catch {
+      // Upload failing just leaves the existing photo/initials in place —
+      // optional feature, not worth a blocking error dialog here.
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   useEffect(() => {
     if (!themeMenuOpen) return;
@@ -92,9 +113,29 @@ export default function Topbar({ onToggleSidebar }) {
         </button>
 
         <div className="flex items-center gap-2 pl-2 border-l border-gray-200 dark:border-gray-700">
-          <div className="w-9 h-9 rounded-full bg-primary-light dark:bg-primary/20 text-primary flex items-center justify-center font-semibold text-sm">
-            {(user?.name || "U").charAt(0).toUpperCase()}
-          </div>
+          <input ref={photoInputRef} type="file" accept="image/*" onChange={handlePhotoChange} className="hidden" />
+          <button
+            type="button"
+            onClick={() => photoInputRef.current?.click()}
+            disabled={uploadingPhoto}
+            title="Change profile photo"
+            className="relative w-9 h-9 rounded-full shrink-0 group"
+          >
+            {user?.photo ? (
+              <img src={cloudinaryThumbnailUrl(user.photo, 72)} alt="" className="w-9 h-9 rounded-full object-cover" />
+            ) : (
+              <div className="w-9 h-9 rounded-full bg-primary-light dark:bg-primary/20 text-primary flex items-center justify-center font-semibold text-sm">
+                {(user?.name || "U").charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div className="absolute inset-0 rounded-full bg-black/0 group-hover:bg-black/40 flex items-center justify-center transition-colors">
+              {uploadingPhoto ? (
+                <Loader2 size={14} className="text-white animate-spin" />
+              ) : (
+                <Camera size={14} className="text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+              )}
+            </div>
+          </button>
           <div className="leading-tight hidden sm:block">
             <p className="text-sm font-semibold text-heading dark:text-gray-100">{user?.name || "User"}</p>
             <p className="text-xs text-subtext dark:text-gray-400">{user?.role || "Guest"}</p>
