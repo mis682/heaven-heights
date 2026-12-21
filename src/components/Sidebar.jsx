@@ -3,6 +3,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import { ChevronDown, Building2 } from "lucide-react";
 import { NAV_SECTIONS } from "../layouts/navConfig";
 import { useAuth } from "../context/AuthContext";
+import logo from "../assets/logo.png";
 
 function pathsOf(item) {
   if (item.path) return [item.path];
@@ -86,14 +87,12 @@ export default function Sidebar({ collapsed, mobileOpen, onClose }) {
         } ${mobileOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
       >
         <div className="flex items-center gap-2 px-4 h-16 border-b border-gray-200 dark:border-gray-700">
-          <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shrink-0">
-            <Building2 size={18} className="text-white" />
-          </div>
-          {!collapsed && (
-            <div className="min-w-0">
-              <p className="font-bold text-heading dark:text-gray-100 leading-tight truncate">Heaven Heights</p>
-              <p className="text-xs text-subtext dark:text-gray-400 leading-tight truncate">Company Portal</p>
+          {collapsed ? (
+            <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shrink-0">
+              <Building2 size={18} className="text-white" />
             </div>
+          ) : (
+            <img src={logo} alt="Heaven Heights" className="h-9 w-auto shrink-0" />
           )}
         </div>
 
