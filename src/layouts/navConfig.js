@@ -1,3 +1,5 @@
+import { Sparkles, Building2, Hotel, Shield, Clock, Car, ClipboardCheck, BarChart3, Gauge, Shirt, UserCog, Users } from "lucide-react";
+
 const PATROL_SITES = [
   { label: "Garden City", slug: "garden-city" },
   { label: "Regal Garden", slug: "regal-garden" },
@@ -1180,6 +1182,7 @@ export const NAV_SECTIONS = [
     items: [
       {
         label: "Housekeeping",
+        icon: Sparkles,
         children: [
           {
             label: "Garden City",
@@ -1353,6 +1356,7 @@ export const NAV_SECTIONS = [
       },
       {
         label: "Property Management",
+        icon: Building2,
         children: [
           {
             label: "Regal Garden",
@@ -1400,6 +1404,7 @@ export const NAV_SECTIONS = [
       },
       {
         label: "Hospitality",
+        icon: Hotel,
         children: [
           {
             label: "Garden City Club",
@@ -1461,6 +1466,7 @@ export const NAV_SECTIONS = [
       },
       {
         label: "Security",
+        icon: Shield,
         children: [
           ...PATROL_SITES.map(patrolSiteNavItem),
           {
@@ -1510,6 +1516,7 @@ export const NAV_SECTIONS = [
       },
       {
         label: "HRMS_HH",
+        icon: Clock,
         children: [
           { label: "Scan Attendance", path: "/attendance/scan", permission: { module: "attendance", action: "edit" } },
           { label: "Attendance Records", path: "/attendance/records", permission: { module: "attendance", action: "view" } },
@@ -1521,6 +1528,7 @@ export const NAV_SECTIONS = [
       },
       {
         label: "Vehicle Management",
+        icon: Car,
         permission: { module: "vehicleManagement", action: "view" },
         children: [
           { label: "Daily Basis Ride — Submissions", path: "/vehicle/daily-basis-ride/submissions" },
@@ -1531,11 +1539,13 @@ export const NAV_SECTIONS = [
       },
       {
         label: "Maintenance Audit",
+        icon: ClipboardCheck,
         permission: { module: "maintenanceAudit", action: "view" },
         children: [{ label: "Submissions", path: "/maintenance-audit/submissions" }],
       },
       {
         label: "MIS",
+        icon: BarChart3,
         permission: { module: "mis", action: "view" },
         children: [
           { label: "Doer Management", path: "/mis/doer-management" },
@@ -1545,6 +1555,7 @@ export const NAV_SECTIONS = [
       },
       {
         label: "Meter Reading",
+        icon: Gauge,
         permission: { module: "meterReading", action: "view" },
         children: [
           { label: "Submissions", path: "/meter-reading/submissions" },
@@ -1556,6 +1567,7 @@ export const NAV_SECTIONS = [
       },
       {
         label: "Maintenance Uniform",
+        icon: Shirt,
         permission: { module: "maintenanceUniform", action: "view" },
         children: [
           { label: "Submissions", path: "/admin/maintenance-uniform/submissions" },
@@ -1571,10 +1583,11 @@ export const NAV_SECTIONS = [
       },
       {
         label: "Maintenance Staff",
+        icon: UserCog,
         path: "/admin/maintenance-staff",
         permission: { module: "maintenanceStaff", action: "view" },
       },
-      { label: "User Management", path: "/admin/users", permission: { module: "users", action: "view" } },
+      { label: "User Management", icon: Users, path: "/admin/users", permission: { module: "users", action: "view" } },
     ],
   },
 ];

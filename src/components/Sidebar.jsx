@@ -17,11 +17,16 @@ function isVisible(item, { role, hasPermission }) {
   return hasPermission(item.permission.module, item.permission.action);
 }
 
+// Top-level items (depth 0) get an icon + bold label, same as a sidebar
+// that groups modules under named sections with an icon per section. Deeper
+// items are actual pages nested under a module — those get a small bullet
+// instead of an icon, so the icon row stays reserved for "which module".
 function NavItem({ item, collapsed, depth = 0, onNavigate, access }) {
   const location = useLocation();
   const descendantPaths = pathsOf(item);
   const isActiveBranch = descendantPaths.some((p) => location.pathname.startsWith(p));
   const [open, setOpen] = useState(isActiveBranch);
+  const Icon = item.icon;
 
   if (item.children) {
     const visibleChildren = item.children.filter((child) => isVisible(child, access));
@@ -31,17 +36,20 @@ function NavItem({ item, collapsed, depth = 0, onNavigate, access }) {
       <div>
         <button
           onClick={() => setOpen((o) => !o)}
-          className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+          title={collapsed ? item.label : undefined}
+          className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
+            depth === 0 ? "font-semibold" : "font-medium"
+          } ${collapsed ? "justify-center" : "justify-between"} ${
             isActiveBranch ? "text-primary" : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700/60"
           }`}
-          style={{ paddingLeft: `${12 + depth * 12}px` }}
+          style={{ paddingLeft: collapsed ? undefined : `${12 + depth * 12}px` }}
         >
-          {!collapsed && <span className="truncate">{item.label}</span>}
+          <span className={`flex items-center gap-2 min-w-0 ${collapsed ? "" : "flex-1"}`}>
+            {Icon && <Icon size={16} className="shrink-0" />}
+            {!collapsed && <span className="truncate">{item.label}</span>}
+          </span>
           {!collapsed && (
-            <ChevronDown
-              size={16}
-              className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
-            />
+            <ChevronDown size={14} className={`shrink-0 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
           )}
         </button>
         {open && !collapsed && (
@@ -55,20 +63,43 @@ function NavItem({ item, collapsed, depth = 0, onNavigate, access }) {
     );
   }
 
+  if (depth === 0) {
+    return (
+      <NavLink
+        to={item.path}
+        onClick={onNavigate}
+        title={collapsed ? item.label : undefined}
+        className={({ isActive }) =>
+          `flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${collapsed ? "justify-center" : ""} ${
+            isActive
+              ? "text-primary bg-primary-light dark:bg-primary/15"
+              : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700/60"
+          }`
+        }
+      >
+        {Icon && <Icon size={16} className="shrink-0" />}
+        {!collapsed && <span className="truncate">{item.label}</span>}
+      </NavLink>
+    );
+  }
+
   return (
     <NavLink
       to={item.path}
       onClick={onNavigate}
       className={({ isActive }) =>
-        `flex items-center gap-2 rounded-lg text-sm font-medium py-2 border-l-[3px] transition-colors ${
-          isActive
-            ? "border-primary text-primary bg-primary-light dark:bg-primary/15"
-            : "border-transparent text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700/60"
+        `flex items-center gap-2 text-sm py-1.5 transition-colors ${
+          isActive ? "text-primary font-medium" : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
         }`
       }
       style={{ paddingLeft: `${12 + depth * 12}px`, paddingRight: "12px" }}
     >
-      {!collapsed && <span className="truncate">{item.label}</span>}
+      {({ isActive }) => (
+        <>
+          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isActive ? "bg-primary" : "bg-gray-300 dark:bg-gray-600"}`} />
+          <span className="truncate">{item.label}</span>
+        </>
+      )}
     </NavLink>
   );
 }
