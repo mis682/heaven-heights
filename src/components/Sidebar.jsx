@@ -4,6 +4,8 @@ import { ChevronDown, Building2 } from "lucide-react";
 import { NAV_SECTIONS } from "../layouts/navConfig";
 import { useAuth } from "../context/AuthContext";
 import logo from "../assets/logo.png";
+import logoDark from "../assets/logo-dark.png";
+import { useTheme } from "../context/ThemeContext";
 
 function pathsOf(item) {
   if (item.path) return [item.path];
@@ -106,6 +108,7 @@ function NavItem({ item, collapsed, depth = 0, onNavigate, access }) {
 
 export default function Sidebar({ collapsed, mobileOpen, onClose }) {
   const { user, hasPermission } = useAuth();
+  const { dark } = useTheme();
   const access = { role: user?.role, hasPermission };
 
   return (
@@ -123,7 +126,7 @@ export default function Sidebar({ collapsed, mobileOpen, onClose }) {
               <Building2 size={18} className="text-white" />
             </div>
           ) : (
-            <img src={logo} alt="Heaven Heights" className="h-9 w-auto shrink-0" />
+            <img src={dark ? logoDark : logo} alt="Heaven Heights" className="h-9 w-auto shrink-0" />
           )}
         </div>
 
