@@ -87,6 +87,19 @@ function formatTime(iso) {
     .toLowerCase();
 }
 
+// Total hours worked that day, from the same punchIn/punchOut timestamps
+// already shown as a time range — same h/m computation as
+// AttendanceRecordsPage's formatTotalHours, just fed raw ISO strings
+// directly instead of punch-record objects.
+function formatDuration(punchIn, punchOut) {
+  const ms = new Date(punchOut) - new Date(punchIn);
+  if (!(ms > 0)) return null;
+  const totalMinutes = Math.round(ms / 60000);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${hours}h ${minutes}m`;
+}
+
 function AttendanceLedger({ employeeId }) {
   const now = new Date();
   const [month, setMonth] = useState(now.getMonth() + 1);
@@ -168,10 +181,17 @@ function AttendanceLedger({ employeeId }) {
                               <span className={`w-1.5 h-1.5 rounded-full ${meta.dot}`} /> {meta.label}
                             </p>
                             {(d.status === "P" || d.status === "HD" || d.status === "SP") && d.punchIn && (
-                              <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
-                                {formatTime(d.punchIn)}
-                                {d.punchOut && d.punchOut !== d.punchIn ? ` - ${formatTime(d.punchOut)}` : ""}
-                              </p>
+                              <>
+                                <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                                  {formatTime(d.punchIn)}
+                                  {d.punchOut && d.punchOut !== d.punchIn ? ` - ${formatTime(d.punchOut)}` : ""}
+                                </p>
+                                {d.punchOut && d.punchOut !== d.punchIn && formatDuration(d.punchIn, d.punchOut) && (
+                                  <p className="text-[11px] font-semibold text-gray-600 dark:text-gray-300 mt-0.5">
+                                    {formatDuration(d.punchIn, d.punchOut)}
+                                  </p>
+                                )}
+                              </>
                             )}
                           </>
                         )}
