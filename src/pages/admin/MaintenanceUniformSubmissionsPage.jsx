@@ -10,6 +10,7 @@ import { cloudinaryThumbnailUrl } from "../../utils/cloudinary";
 import { MAINTENANCE_UNIFORM_SITES, MAINTENANCE_UNIFORM_DESIGNATIONS } from "../../constants/maintenanceUniform";
 
 export default function MaintenanceUniformSubmissionsPage() {
+  const [search, setSearch] = useState("");
   const [siteName, setSiteName] = useState("");
   const [designation, setDesignation] = useState("");
   const [dateFrom, setDateFrom] = useState("");
@@ -31,6 +32,8 @@ export default function MaintenanceUniformSubmissionsPage() {
       setLoading(false);
     });
   }, [siteName, designation, dateFrom, dateTo]);
+
+  const filteredSubmissions = submissions.filter((s) => s.staffName.toLowerCase().includes(search.trim().toLowerCase()));
 
   const formUrl = `${window.location.origin}/maintenance-uniform-form`;
 
@@ -56,8 +59,8 @@ export default function MaintenanceUniformSubmissionsPage() {
       />
 
       <FilterBar
-        search=""
-        onSearchChange={() => {}}
+        search={search}
+        onSearchChange={setSearch}
         filters={
           <>
             <Select value={siteName} onChange={setSiteName} options={MAINTENANCE_UNIFORM_SITES} placeholder="All sites" />
@@ -95,7 +98,7 @@ export default function MaintenanceUniformSubmissionsPage() {
           { key: "shift", header: "Shift" },
           { key: "submittedAt", header: "Submitted At", render: (r) => new Date(r.submittedAt).toLocaleString() },
         ]}
-        rows={loading ? [] : submissions}
+        rows={loading ? [] : filteredSubmissions}
         emptyMessage={loading ? "Loading..." : "No records found"}
         emptyHint={loading ? "" : "No uniform submissions match these filters"}
       />
