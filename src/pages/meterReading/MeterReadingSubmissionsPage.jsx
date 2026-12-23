@@ -94,6 +94,9 @@ export default function MeterReadingSubmissionsPage() {
   const [authorisedPersons, setAuthorisedPersons] = useState([]);
   const [search, setSearch] = useState("");
   const [siteFilter, setSiteFilter] = useState("");
+  const [personFilter, setPersonFilter] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -116,11 +119,16 @@ export default function MeterReadingSubmissionsPage() {
 
   useEffect(() => {
     setLoading(true);
-    listMeterReadingSubmissions({ siteName: siteFilter || undefined }).then((data) => {
+    listMeterReadingSubmissions({
+      siteName: siteFilter || undefined,
+      submittedBy: personFilter || undefined,
+      dateFrom: dateFrom || undefined,
+      dateTo: dateTo || undefined,
+    }).then((data) => {
       setSubmissions(data);
       setLoading(false);
     });
-  }, [siteFilter]);
+  }, [siteFilter, personFilter, dateFrom, dateTo]);
 
   const filteredSubmissions = submissions.filter((s) => {
     const q = search.trim().toLowerCase();
@@ -148,7 +156,16 @@ export default function MeterReadingSubmissionsPage() {
         search={search}
         onSearchChange={setSearch}
         placeholder="Search..."
-        filters={<Select value={siteFilter} onChange={setSiteFilter} options={sites} placeholder="All sites" />}
+        filters={
+          <>
+            <Select value={siteFilter} onChange={setSiteFilter} options={sites} placeholder="All sites" />
+            <Select value={personFilter} onChange={setPersonFilter} options={authorisedPersons} placeholder="All authorised persons" />
+            <span className="text-sm text-subtext dark:text-gray-400">Submitted between</span>
+            <ThemedDatePicker value={dateFrom} onChange={setDateFrom} className="max-w-[160px]" />
+            <span className="text-sm text-subtext dark:text-gray-400">and</span>
+            <ThemedDatePicker value={dateTo} onChange={setDateTo} className="max-w-[160px]" />
+          </>
+        }
       />
 
       <DataTable
