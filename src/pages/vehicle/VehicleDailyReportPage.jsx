@@ -9,6 +9,7 @@ export default function VehicleDailyReportPage() {
   const [vehicles, setVehicles] = useState([]);
   const [vehicleName, setVehicleName] = useState("");
   const [date, setDate] = useState("");
+  const [search, setSearch] = useState("");
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -28,13 +29,15 @@ export default function VehicleDailyReportPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vehicleName, date]);
 
+  const filteredRows = rows.filter((r) => r.vehicleName.toLowerCase().includes(search.trim().toLowerCase()));
+
   return (
     <div>
       <PageHeader title="Vehicle Daily Report" subtitle="Total kilometers each vehicle covered, per day." />
 
       <FilterBar
-        search=""
-        onSearchChange={() => {}}
+        search={search}
+        onSearchChange={setSearch}
         placeholder="Search..."
         filters={
           <>
@@ -51,7 +54,7 @@ export default function VehicleDailyReportPage() {
           { key: "totalDistance", header: "Total KM" },
           { key: "rideCount", header: "Rides Logged" },
         ]}
-        rows={loading ? [] : rows}
+        rows={loading ? [] : filteredRows}
         emptyMessage={loading ? "Loading..." : "No records found"}
         emptyHint={loading ? "" : "No rides match these filters"}
       />

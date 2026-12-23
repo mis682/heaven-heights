@@ -13,6 +13,7 @@ export default function PatrolSubmissionsPage() {
   const [projects, setProjects] = useState([]);
   const [projectId, setProjectId] = useState("");
   const [date, setDate] = useState("");
+  const [search, setSearch] = useState("");
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [viewing, setViewing] = useState(null);
@@ -32,6 +33,12 @@ export default function PatrolSubmissionsPage() {
     load();
   }, [projectId, date]);
 
+  const filteredSubmissions = submissions.filter((s) => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return s.guardName.toLowerCase().includes(q) || s.projectName.toLowerCase().includes(q);
+  });
+
   return (
     <div>
       <PageHeader
@@ -40,8 +47,8 @@ export default function PatrolSubmissionsPage() {
       />
 
       <FilterBar
-        search=""
-        onSearchChange={() => {}}
+        search={search}
+        onSearchChange={setSearch}
         placeholder="Search..."
         filters={
           <>
@@ -79,7 +86,7 @@ export default function PatrolSubmissionsPage() {
             ),
           },
         ]}
-        rows={loading ? [] : submissions}
+        rows={loading ? [] : filteredSubmissions}
         emptyMessage={loading ? "Loading..." : "No records found"}
         emptyHint={loading ? "" : "No patrol submissions match these filters"}
       />

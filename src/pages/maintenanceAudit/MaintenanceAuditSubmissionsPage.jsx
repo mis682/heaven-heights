@@ -10,6 +10,7 @@ import { cloudinaryThumbnailUrl } from "../../utils/cloudinary";
 export default function MaintenanceAuditSubmissionsPage() {
   const [projects, setProjects] = useState([]);
   const [projectFilter, setProjectFilter] = useState("");
+  const [search, setSearch] = useState("");
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -34,6 +35,17 @@ export default function MaintenanceAuditSubmissionsPage() {
     });
   }, [projectFilter]);
 
+  const filteredSubmissions = submissions.filter((s) => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      s.clientName.toLowerCase().includes(q) ||
+      s.unitNo.toLowerCase().includes(q) ||
+      s.project.toLowerCase().includes(q) ||
+      (s.remarks || "").toLowerCase().includes(q)
+    );
+  });
+
   return (
     <div>
       <PageHeader
@@ -44,8 +56,8 @@ export default function MaintenanceAuditSubmissionsPage() {
       />
 
       <FilterBar
-        search=""
-        onSearchChange={() => {}}
+        search={search}
+        onSearchChange={setSearch}
         placeholder="Search..."
         filters={<Select value={projectFilter} onChange={setProjectFilter} options={projects} placeholder="All projects" />}
       />
@@ -67,7 +79,7 @@ export default function MaintenanceAuditSubmissionsPage() {
             ),
           },
         ]}
-        rows={loading ? [] : submissions}
+        rows={loading ? [] : filteredSubmissions}
         emptyMessage={loading ? "Loading..." : "No records found"}
         emptyHint={loading ? "" : "No audit submissions match these filters"}
       />

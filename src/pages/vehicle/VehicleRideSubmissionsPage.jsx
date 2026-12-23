@@ -19,6 +19,7 @@ export default function VehicleRideSubmissionsPage() {
   const [departments, setDepartments] = useState([]);
   const [vehicleName, setVehicleName] = useState("");
   const [date, setDate] = useState("");
+  const [search, setSearch] = useState("");
   const [rides, setRides] = useState([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -63,6 +64,17 @@ export default function VehicleRideSubmissionsPage() {
     load();
   };
 
+  const filteredRides = rides.filter((r) => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      r.vehicleName.toLowerCase().includes(q) ||
+      r.department.toLowerCase().includes(q) ||
+      r.reason.toLowerCase().includes(q) ||
+      r.personName.toLowerCase().includes(q)
+    );
+  });
+
   return (
     <div>
       <PageHeader
@@ -73,8 +85,8 @@ export default function VehicleRideSubmissionsPage() {
       />
 
       <FilterBar
-        search=""
-        onSearchChange={() => {}}
+        search={search}
+        onSearchChange={setSearch}
         placeholder="Search..."
         filters={
           <>
@@ -117,7 +129,7 @@ export default function VehicleRideSubmissionsPage() {
             ),
           },
         ]}
-        rows={loading ? [] : rides}
+        rows={loading ? [] : filteredRides}
         emptyMessage={loading ? "Loading..." : "No records found"}
         emptyHint={loading ? "" : "No rides match these filters"}
       />

@@ -14,6 +14,7 @@ export default function NightGuardSubmissionsPage() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [guardFilter, setGuardFilter] = useState("");
+  const [search, setSearch] = useState("");
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -36,10 +37,14 @@ export default function NightGuardSubmissionsPage() {
     [submissions]
   );
 
-  const filteredSubmissions = useMemo(
-    () => (guardFilter ? submissions.filter((s) => s.guardName === guardFilter) : submissions),
-    [submissions, guardFilter]
-  );
+  const filteredSubmissions = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return submissions.filter((s) => {
+      if (guardFilter && s.guardName !== guardFilter) return false;
+      if (q && !s.guardName.toLowerCase().includes(q) && !s.projectName.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [submissions, guardFilter, search]);
 
   const formUrl = `${window.location.origin}/night-guard-form`;
 
@@ -65,8 +70,8 @@ export default function NightGuardSubmissionsPage() {
       />
 
       <FilterBar
-        search=""
-        onSearchChange={() => {}}
+        search={search}
+        onSearchChange={setSearch}
         filters={
           <>
             <Select value={site} onChange={setSite} options={sites} placeholder="All sites" />

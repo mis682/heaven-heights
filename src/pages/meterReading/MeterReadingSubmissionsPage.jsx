@@ -92,6 +92,7 @@ export default function MeterReadingSubmissionsPage() {
   const canDelete = hasPermission("meterReading", "delete");
   const [sites, setSites] = useState([]);
   const [authorisedPersons, setAuthorisedPersons] = useState([]);
+  const [search, setSearch] = useState("");
   const [siteFilter, setSiteFilter] = useState("");
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -121,6 +122,12 @@ export default function MeterReadingSubmissionsPage() {
     });
   }, [siteFilter]);
 
+  const filteredSubmissions = submissions.filter((s) => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return s.siteName.toLowerCase().includes(q) || s.submittedBy.toLowerCase().includes(q);
+  });
+
   const remove = async (id) => {
     const proceed = await confirmAction({ title: "Delete submission?", text: "Delete this meter reading submission?", confirmText: "Delete", danger: true });
     if (!proceed) return;
@@ -138,8 +145,8 @@ export default function MeterReadingSubmissionsPage() {
       />
 
       <FilterBar
-        search=""
-        onSearchChange={() => {}}
+        search={search}
+        onSearchChange={setSearch}
         placeholder="Search..."
         filters={<Select value={siteFilter} onChange={setSiteFilter} options={sites} placeholder="All sites" />}
       />
@@ -174,7 +181,7 @@ export default function MeterReadingSubmissionsPage() {
             ),
           },
         ]}
-        rows={loading ? [] : submissions}
+        rows={loading ? [] : filteredSubmissions}
         emptyMessage={loading ? "Loading..." : "No records found"}
         emptyHint={loading ? "" : "No submissions match these filters"}
       />
