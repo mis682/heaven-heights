@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, User, Save, BadgeCheck, CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, User, Save, BadgeCheck, CalendarDays, ChevronLeft, ChevronRight, Download } from "lucide-react";
 import PageHeader from "../../components/PageHeader";
 import ThemedSelect from "../../components/ThemedSelect";
 import Time12hInput from "../../components/Time12hInput";
 import { getStaffProfile, updateStaffProfile, lookupPincode } from "../../api/staffProfile";
-import { getTeamAttendanceSummary } from "../../api/attendanceScan";
+import { getTeamAttendanceSummary, downloadAttendanceLedgerPdf } from "../../api/attendanceScan";
 import { getOvertimeList } from "../../api/attendanceOvertime";
 import { useAuth } from "../../context/AuthContext";
 import { cloudinaryThumbnailUrl } from "../../utils/cloudinary";
@@ -106,6 +106,18 @@ function AttendanceLedger({ employeeId }) {
   const [year, setYear] = useState(now.getFullYear());
   const [days, setDays] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [downloading, setDownloading] = useState(false);
+
+  const handleDownload = async () => {
+    setDownloading(true);
+    try {
+      await downloadAttendanceLedgerPdf({ month, year, employeeId });
+    } catch {
+      await alertMessage("Download failed — please try again.");
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -139,7 +151,14 @@ function AttendanceLedger({ employeeId }) {
             Attendance Ledger — {MONTH_NAMES[month - 1]} {year}
           </p>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleDownload}
+            disabled={downloading}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50"
+          >
+            <Download size={13} /> {downloading ? "Downloading..." : "Download Attendance Ledger"}
+          </button>
           <button onClick={() => changeMonth(-1)} className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400">
             <ChevronLeft size={16} />
           </button>

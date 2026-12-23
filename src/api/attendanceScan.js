@@ -49,3 +49,10 @@ export const downloadTeamAttendancePdf = ({ month, year, search }) =>
     { month, year, search },
     `team-attendance-${year}-${String(month).padStart(2, "0")}.pdf`
   );
+
+export const downloadAttendanceLedgerPdf = ({ month, year, employeeId }) =>
+  downloadBlob(
+    "/attendance-scan/ledger/export-pdf",
+    { month, year, search: employeeId },
+    `attendance-ledger-${employeeId}-${year}-${String(month).padStart(2, "0")}.pdf`
+  );
