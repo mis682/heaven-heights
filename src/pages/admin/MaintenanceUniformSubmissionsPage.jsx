@@ -13,6 +13,7 @@ export default function MaintenanceUniformSubmissionsPage() {
   const [search, setSearch] = useState("");
   const [siteName, setSiteName] = useState("");
   const [designation, setDesignation] = useState("");
+  const [shift, setShift] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [submissions, setSubmissions] = useState([]);
@@ -25,13 +26,14 @@ export default function MaintenanceUniformSubmissionsPage() {
     listMaintenanceUniformSubmissions({
       siteName: siteName || undefined,
       designation: designation || undefined,
+      shift: shift || undefined,
       dateFrom: dateFrom || undefined,
       dateTo: dateTo || undefined,
     }).then((data) => {
       setSubmissions(data);
       setLoading(false);
     });
-  }, [siteName, designation, dateFrom, dateTo]);
+  }, [siteName, designation, shift, dateFrom, dateTo]);
 
   const filteredSubmissions = submissions.filter((s) => s.staffName.toLowerCase().includes(search.trim().toLowerCase()));
 
@@ -70,6 +72,7 @@ export default function MaintenanceUniformSubmissionsPage() {
               options={MAINTENANCE_UNIFORM_DESIGNATIONS}
               placeholder="All designations"
             />
+            <Select value={shift} onChange={setShift} options={["Day", "Night"]} placeholder="All shifts" />
             <span className="text-sm text-subtext dark:text-gray-400">Submitted between</span>
             <ThemedDatePicker value={dateFrom} onChange={setDateFrom} className="max-w-[160px]" />
             <span className="text-sm text-subtext dark:text-gray-400">and</span>
