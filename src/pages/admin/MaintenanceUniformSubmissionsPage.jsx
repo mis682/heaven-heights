@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Link as LinkIcon, ExternalLink } from "lucide-react";
+import { Link as LinkIcon, ExternalLink, ListChecks, User } from "lucide-react";
 import PageHeader from "../../components/PageHeader";
 import FilterBar, { Select } from "../../components/FilterBar";
+import { StatsCards } from "../../components/StatCard";
 import DataTable from "../../components/DataTable";
 import PhotoLightbox from "../../components/PhotoLightbox";
 import ThemedDatePicker from "../../components/ThemedDatePicker";
@@ -58,6 +59,19 @@ export default function MaintenanceUniformSubmissionsPage() {
           icon: <ExternalLink size={16} />,
           onClick: () => window.open("/maintenance-uniform-form", "_blank"),
         }}
+      />
+
+      <StatsCards
+        items={[
+          { key: "all", label: "All Submissions", value: filteredSubmissions.length, icon: <ListChecks size={16} />, color: "orange" },
+          ...MAINTENANCE_UNIFORM_DESIGNATIONS.map((d) => ({
+            key: d,
+            label: d,
+            value: filteredSubmissions.filter((s) => s.designation === d).length,
+            icon: <User size={16} />,
+            color: "blue",
+          })),
+        ]}
       />
 
       <FilterBar
