@@ -116,7 +116,7 @@ export default function MisKpiPage() {
               </tr>
             </thead>
             <tbody>
-              {(loading ? [] : rows).map((r) => (
+              {(loading ? [] : [...rows].sort((a, b) => b.notOkPercent - a.notOkPercent)).map((r) => (
                 <React.Fragment key={r.doerName}>
                   <tr
                     className="border-b border-gray-100 dark:border-gray-700 last:border-b-0 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/40"
